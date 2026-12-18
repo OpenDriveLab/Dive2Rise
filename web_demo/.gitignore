@@ -1,0 +1,11 @@
+node_modules/
+public/vendor/
+recordings/
+# test outputs (--out / --trace); test/gk_reference.json is a checked-in fixture
+test/*.json
+!test/gk_reference.json
+test/*.log
+test/est/
+test/pvt/
+__pycache__/
+# public/assets/* (scene .mjb, policies .onnx, motion DBs .bin, hku_field.glb) ARE shipped

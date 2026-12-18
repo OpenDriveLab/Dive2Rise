@@ -1,0 +1,20 @@
+import loadMujoco from '@mujoco/mujoco';
+import * as ort from 'onnxruntime-web';
+import fs from 'fs';
+const mj = await loadMujoco();
+const buf = fs.readFileSync('public/assets/k1_scene.mjb');
+mj.FS.writeFile('/scene.mjb', new Uint8Array(buf));
+const vfs = new mj.MjVFS();
+let model;
+try { model = mj.MjModel.from_binary_path('/scene.mjb', vfs); } catch (e) { console.log('err', e); }
+console.log('nq', model.nq, 'nv', model.nv, 'nu', model.nu, 'dt', model.opt.timestep, 'cone', model.opt.cone, model.opt.impratio);
+const data = new mj.MjData(model);
+console.log(typeof data.qpos, data.qpos.length, data.qpos.slice(0,7));
+let t=performance.now();
+for (let i=0;i<1000;i++) mj.mj_step(model,data);
+console.log('1000 steps ms', performance.now()-t, data.qpos.slice(0,3));
+model.opt.cone = 0; model.opt.impratio = 1; console.log('cone now', model.opt.cone, model.opt.impratio);
+const s = await ort.InferenceSession.create('public/assets/goalkeeper.onnx');
+const out = await s.run({obs: new ort.Tensor('float32', new Float32Array(780), [1,780])});
+console.log(out.action.data.slice(0,4));
+console.log(Object.keys(mj).filter(k=>k.startsWith('mj_object')||k.startsWith('mju_rot')).slice(0,10));

@@ -1,0 +1,363 @@
+{
+ "summary": {
+  "task": "save_getup",
+  "getup": "track",
+  "cmd": "pos(train)",
+  "fall": "random",
+  "episodes": 6,
+  "ok": 6,
+  "ok_first_attempt": 5,
+  "t_up_p50": 8.289999999999912,
+  "t_up_max": 8.579999999999906,
+  "peak_tau_ratio_max": 0.9916557589070342,
+  "outcomes": {
+   "save": 6,
+   "goal": 0,
+   "wide": 0,
+   "null": 0
+  },
+  "down_after_save": 6
+ },
+ "episodes": [
+  {
+   "seed": 3,
+   "shot": {
+    "y": -0.7160507128573954,
+    "z": 0.8472619587555528,
+    "flight": 1.486159316112753
+   },
+   "status": "stood up",
+   "attempts": 3,
+   "getup_log": [
+    {
+     "attempt": 1,
+     "result": "lost_ref",
+     "t": 2.4600000000000017,
+     "imu": {
+      "g_rpy": [
+       0.959,
+       0.233,
+       0.159
+      ],
+      "g_acc": [
+       0.956,
+       0.244,
+       0.162
+      ],
+      "err": 0.0121,
+      "settle_s": 1.02
+     },
+     "match": {
+      "frame": 22,
+      "clip": "bones_01_stand_up_lying_stomach_R_002__A474_50hz",
+      "offset": 22,
+      "cost": 0.6744
+     },
+     "progress": 0.335
+    },
+    {
+     "attempt": 2,
+     "result": "lost_ref",
+     "t": 2.4600000000000017,
+     "imu": {
+      "g_rpy": [
+       0.963,
+       -0.211,
+       0.169
+      ],
+      "g_acc": [
+       0.963,
+       -0.211,
+       0.169
+      ],
+      "err": 0.0002,
+      "settle_s": 1.0
+     },
+     "match": {
+      "frame": 30,
+      "clip": "bones_01_stand_up_lying_stomach_R_002__A474_50hz",
+      "offset": 30,
+      "cost": 0.5699
+     },
+     "progress": 0.353
+    },
+    {
+     "attempt": 3,
+     "result": "up",
+     "t": 8.579999999999906,
+     "imu": {
+      "g_rpy": [
+       0.954,
+       0.3,
+       0.017
+      ],
+      "g_acc": [
+       0.952,
+       0.306,
+       0.011
+      ],
+      "err": 0.0084,
+      "settle_s": 1.0
+     },
+     "match": {
+      "frame": 1267,
+      "clip": "bones_04_stand_up_lying_stomach_R_002__A473_50hz",
+      "offset": 52,
+      "cost": 0.8286
+     }
+    }
+   ],
+   "z": 0.5501139984190729,
+   "tilt": 0.31057698251654775,
+   "xy": [
+    -0.176,
+    -1.732
+   ],
+   "peak_tau_ratio": 0.9916557589070342,
+   "t": 25.559999999999544,
+   "outcome": "save",
+   "down_after_save": true,
+   "ok": true
+  },
+  {
+   "seed": 4,
+   "shot": {
+    "y": -0.5841791040729731,
+    "z": 0.5535246235900559,
+    "flight": 0.9671216078684666
+   },
+   "status": "stood up",
+   "attempts": 1,
+   "getup_log": [
+    {
+     "attempt": 1,
+     "result": "up",
+     "t": 8.559999999999906,
+     "imu": {
+      "g_rpy": [
+       0.936,
+       -0.284,
+       0.208
+      ],
+      "g_acc": [
+       0.935,
+       -0.285,
+       0.208
+      ],
+      "err": 0.0013,
+      "settle_s": 1.0
+     },
+     "match": {
+      "frame": 31,
+      "clip": "bones_01_stand_up_lying_stomach_R_002__A474_50hz",
+      "offset": 31,
+      "cost": 0.7549
+     }
+    }
+   ],
+   "z": 0.5501434114710955,
+   "tilt": 0.2922621905256389,
+   "xy": [
+    0.413,
+    -0.303
+   ],
+   "peak_tau_ratio": 0.7164901679659111,
+   "t": 18.119999999999703,
+   "outcome": "save",
+   "down_after_save": true,
+   "ok": true
+  },
+  {
+   "seed": 5,
+   "shot": {
+    "y": 0.49985443325713286,
+    "z": 0.605433372326661,
+    "flight": 1.4214053166098892
+   },
+   "status": "stood up",
+   "attempts": 1,
+   "getup_log": [
+    {
+     "attempt": 1,
+     "result": "up",
+     "t": 8.559999999999906,
+     "imu": {
+      "g_rpy": [
+       0.959,
+       -0.18,
+       0.219
+      ],
+      "g_acc": [
+       0.959,
+       -0.18,
+       0.219
+      ],
+      "err": 0.0003,
+      "settle_s": 1.0
+     },
+     "match": {
+      "frame": 31,
+      "clip": "bones_01_stand_up_lying_stomach_R_002__A474_50hz",
+      "offset": 31,
+      "cost": 0.5616
+     }
+    }
+   ],
+   "z": 0.5501735428199849,
+   "tilt": 0.3114392765068173,
+   "xy": [
+    -0.163,
+    0.328
+   ],
+   "peak_tau_ratio": 0.9379203220543318,
+   "t": 18.519999999999694,
+   "outcome": "save",
+   "down_after_save": true,
+   "ok": true
+  },
+  {
+   "seed": 6,
+   "shot": {
+    "y": -0.7266218775883317,
+    "z": 0.8563212988432497,
+    "flight": 1.020996148919221
+   },
+   "status": "stood up",
+   "attempts": 1,
+   "getup_log": [
+    {
+     "attempt": 1,
+     "result": "up",
+     "t": 6.099999999999958,
+     "imu": {
+      "g_rpy": [
+       -1.0,
+       0.0,
+       -0.0
+      ],
+      "g_acc": [
+       -1.0,
+       0.0,
+       -0.0
+      ],
+      "err": 0.0,
+      "settle_s": 1.0
+     },
+     "match": {
+      "frame": 1826,
+      "clip": "bones_05_stand_up_lying_R_002__A475_50hz",
+      "offset": 152,
+      "cost": 0.2046
+     }
+    }
+   ],
+   "z": 0.5508477106763611,
+   "tilt": 0.40408106663337345,
+   "xy": [
+    -0.628,
+    -0.508
+   ],
+   "peak_tau_ratio": 0.9300323694214668,
+   "t": 16.179999999999744,
+   "outcome": "save",
+   "down_after_save": true,
+   "ok": true
+  },
+  {
+   "seed": 7,
+   "shot": {
+    "y": -0.3597964838147163,
+    "z": 0.9198368136305363,
+    "flight": 0.6526885639876128
+   },
+   "status": "stood up",
+   "attempts": 1,
+   "getup_log": [
+    {
+     "attempt": 1,
+     "result": "up",
+     "t": 8.019999999999918,
+     "imu": {
+      "g_rpy": [
+       0.988,
+       0.133,
+       0.082
+      ],
+      "g_acc": [
+       0.988,
+       0.132,
+       0.084
+      ],
+      "err": 0.0016,
+      "settle_s": 1.0
+     },
+     "match": {
+      "frame": 58,
+      "clip": "bones_01_stand_up_lying_stomach_R_002__A474_50hz",
+      "offset": 58,
+      "cost": 0.5136
+     }
+    }
+   ],
+   "z": 0.5501512407547877,
+   "tilt": 0.2994604392022863,
+   "xy": [
+    0.118,
+    -0.086
+   ],
+   "peak_tau_ratio": 0.9750436680999822,
+   "t": 17.37999999999972,
+   "outcome": "save",
+   "down_after_save": true,
+   "ok": true
+  },
+  {
+   "seed": 8,
+   "shot": {
+    "y": 0.5884209143929184,
+    "z": 0.5754529511439614,
+    "flight": 1.4010256857145578
+   },
+   "status": "stood up",
+   "attempts": 1,
+   "getup_log": [
+    {
+     "attempt": 1,
+     "result": "up",
+     "t": 6.619999999999947,
+     "imu": {
+      "g_rpy": [
+       -1.0,
+       -0.0,
+       -0.0
+      ],
+      "g_acc": [
+       -1.0,
+       -0.0,
+       -0.0
+      ],
+      "err": 0.0,
+      "settle_s": 1.0
+     },
+     "match": {
+      "frame": 906,
+      "clip": "bones_03_stand_up_lying_R_002__A472_50hz",
+      "offset": 0,
+      "cost": 1.2461
+     }
+    }
+   ],
+   "z": 0.5500627161331669,
+   "tilt": 0.39295322023942003,
+   "xy": [
+    -0.147,
+    0.5
+   ],
+   "peak_tau_ratio": 0.9382540524451747,
+   "t": 17.539999999999715,
+   "outcome": "save",
+   "down_after_save": true,
+   "ok": true
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+MUJOCO_LOG.TXT
+wandb/
+/outputs/
+/logs/
+k1_goalkeeper_mjlab/logs/
+supermimic_k1/logs/

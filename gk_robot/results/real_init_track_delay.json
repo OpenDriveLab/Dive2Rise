@@ -1,0 +1,59 @@
+[
+ {
+  "log": "getup",
+  "tick": 704,
+  "rpy": [
+   2.32,
+   1.11,
+   2.76
+  ],
+  "match": {
+   "frame": 31,
+   "clip": "bones_01_stand_up_lying_stomach_R_002__A474_50hz",
+   "offset": 31,
+   "cost": 0.9184
+  },
+  "mu0.8": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 8.559999999999906,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 0.67,
+   "hip_roll": [
+    0.01,
+    -0.01
+   ]
+  },
+  "mu1.2": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 8.559999999999906,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 0.86,
+   "hip_roll": [
+    0.02,
+    -0.02
+   ]
+  },
+  "mu1.5": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 8.559999999999906,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 0.75,
+   "hip_roll": [
+    0.02,
+    -0.01
+   ]
+  }
+ }
+]

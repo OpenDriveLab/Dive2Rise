@@ -1,0 +1,203 @@
+{
+ "backend": "real",
+ "mode": "live",
+ "args": {
+  "backend": "real",
+  "shadow": false,
+  "live": true,
+  "task": "save",
+  "getup_cmd": "rel",
+  "fall": "random",
+  "init_from": null,
+  "final_hold": 3.0,
+  "ball": "virtual",
+  "pose": "off",
+  "pose_tol": 0.1,
+  "pose_yaw_tol": 8.0,
+  "listen_port": 9872,
+  "ball_latency": 0.0,
+  "repeat": false,
+  "clock_host": "192.168.10.101",
+  "ball_sigma": 0.03,
+  "out": "logs/v_save_n0",
+  "y": -0.5,
+  "z": 0.5,
+  "flight": 0.85,
+  "start_x": 4.0,
+  "start_y": 0.0,
+  "start_z": 0.6,
+  "end_x": -0.4,
+  "wait": 3.0,
+  "auto_fire": null,
+  "ramp": 2.0,
+  "max_save": 3.0,
+  "post": 0.6,
+  "z_stand": 0.55,
+  "noise": 0,
+  "seed": 7,
+  "net": "127.0.0.1",
+  "video": false,
+  "max_s": 30.0
+ },
+ "task": "save",
+ "getup_cmd": "rel",
+ "repeat": false,
+ "shots": [
+  {
+   "fire_tick": 154,
+   "end_tick": 304,
+   "fire_state": {
+    "gz": -0.9983938254423995,
+    "gyro": 0.003498482854105024
+   },
+   "save_end": {
+    "t": 3.000000000000002,
+    "upright": false
+   },
+   "live": false,
+   "t_plane": 0.7534090909090908
+  }
+ ],
+ "getup_attempts": 0,
+ "getup_log": [],
+ "shot": {
+  "start": [
+   4.0,
+   0.0,
+   0.6
+  ],
+  "target_y": -0.5,
+  "target_z": 0.5,
+  "end_x": -0.4,
+  "flight": 0.85
+ },
+ "solved": {
+  "start": [
+   4.0,
+   0.0,
+   0.6
+  ],
+  "vel": [
+   -5.176470588235294,
+   -0.6636500754147814,
+   3.5627415758261343
+  ],
+  "target": [
+   0.1,
+   -0.5,
+   0.5
+  ],
+  "tTarget": 0.7534090909090908
+ },
+ "status": "ok",
+ "fire_tick": 154,
+ "end_tick": 304,
+ "fire_state": {
+  "gz": -0.9983938254423995,
+  "gyro": 0.003498482854105024
+ },
+ "save_end": {
+  "t": 3.000000000000002,
+  "upright": false
+ },
+ "default_pos": [
+  0.0,
+  0.0,
+  0.10000000149011612,
+  -1.100000023841858,
+  0.4000000059604645,
+  0.0,
+  0.10000000149011612,
+  1.100000023841858,
+  0.4000000059604645,
+  0.0,
+  -0.15000000596046448,
+  0.0,
+  0.0,
+  0.3499999940395355,
+  -0.18000000715255737,
+  0.0,
+  -0.15000000596046448,
+  0.0,
+  0.0,
+  0.3499999940395355,
+  -0.18000000715255737,
+  0.0
+ ],
+ "joint_names": [
+  "AAHead_yaw",
+  "Head_pitch",
+  "ALeft_Shoulder_Pitch",
+  "Left_Shoulder_Roll",
+  "Left_Elbow_Pitch",
+  "Left_Elbow_Yaw",
+  "ARight_Shoulder_Pitch",
+  "Right_Shoulder_Roll",
+  "Right_Elbow_Pitch",
+  "Right_Elbow_Yaw",
+  "Left_Hip_Pitch",
+  "Left_Hip_Roll",
+  "Left_Hip_Yaw",
+  "Left_Knee_Pitch",
+  "Left_Ankle_Pitch",
+  "Left_Ankle_Roll",
+  "Right_Hip_Pitch",
+  "Right_Hip_Roll",
+  "Right_Hip_Yaw",
+  "Right_Knee_Pitch",
+  "Right_Ankle_Pitch",
+  "Right_Ankle_Roll"
+ ],
+ "rel_stats": {
+  "sent": 0,
+  "stale_skips": 0
+ },
+ "ball": "virtual",
+ "pose_mode": "off",
+ "pose_used": null,
+ "live_link": null,
+ "live_meas": [],
+ "live_events": [],
+ "clock": {
+  "start": null,
+  "end": null
+ },
+ "start_pose": null,
+ "states": [
+  "stand",
+  "save",
+  "hold",
+  "damp",
+  "settle",
+  "getup"
+ ],
+ "n": 320,
+ "keys": [
+  "t",
+  "state",
+  "rpy",
+  "gyro",
+  "acc",
+  "q",
+  "dq",
+  "cmd_q",
+  "cmd_kp",
+  "cmd_kd",
+  "cmd_rel",
+  "cmd_tau",
+  "frame",
+  "action",
+  "kf_intercept",
+  "kf_sigma",
+  "getup_obs",
+  "getup_action",
+  "kf_plane",
+  "kf_ready",
+  "mono",
+  "loop_s",
+  "track_phase",
+  "pose_est",
+  "tau",
+  "state_age"
+ ]
+}

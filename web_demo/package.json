@@ -1,0 +1,18 @@
+{
+  "name": "k1-goalkeeper-web-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "vendor": "node tools/vendor.mjs",
+    "serve": "node tools/serve.mjs",
+    "test": "node test/headless.mjs",
+    "test:ball": "node test/ball_track.mjs",
+    "test:live": "node test/live.mjs",
+    "throw": "node tools/send_throw.mjs"
+  },
+  "dependencies": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.23.2",
+    "three": "0.170.0"
+  }
+}

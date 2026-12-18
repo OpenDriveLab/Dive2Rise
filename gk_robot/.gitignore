@@ -1,0 +1,9 @@
+# run outputs (sim / robot logs, videos, comparison plots)
+logs/*
+# ... except the real-robot example logs shipped with the release
+!logs/real/
+logs/real/*
+!logs/real/*.npz
+!logs/real/*.json
+__pycache__/
+# assets/*.onnx, *.mjb, *.npz and results/*.json are shipped: do not ignore them

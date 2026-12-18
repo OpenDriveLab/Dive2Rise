@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>K1 marker pose / verification</title>
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three/addons/" } }
+</script>
+<style>
+  :root { --bg:#14161a; --panel:#1d2026; --line:#2c313a; --fg:#d8dce3; --dim:#8a92a0; --ok:#3ecf6e; --bad:#ff5d5d; --cy:#38d3e8; --or:#ff9a2e; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:13px/1.45 system-ui, "Noto Sans CJK SC", sans-serif; display:flex; height:100vh; overflow:hidden; }
+  #view { flex:1; position:relative; min-width:0; }
+  #view canvas.gl { display:block; width:100%; height:100%; }
+  #labels { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .lbl { position:absolute; transform:translate(-50%,-130%); font-size:11px; padding:1px 4px; border-radius:3px; background:#000a; white-space:nowrap; }
+  #top { position:absolute; left:10px; bottom:10px; width:330px; height:330px; background:#0d0f12e8; border:1px solid var(--line); border-radius:6px; }
+  #trace { position:absolute; left:350px; bottom:10px; width:300px; height:110px; background:#0d0f12e8; border:1px solid var(--line); border-radius:6px; }
+  .cap { position:absolute; font-size:11px; color:var(--dim); pointer-events:none; }
+  #side { width:500px; overflow-y:auto; background:var(--panel); border-left:1px solid var(--line); padding:8px 12px 40px; }
+  h2 { font-size:13px; margin:14px 0 6px; color:#fff; border-bottom:1px solid var(--line); padding-bottom:3px; }
+  table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+  td, th { padding:2px 4px; text-align:right; border-bottom:1px solid #262a31; }
+  th { color:var(--dim); font-weight:normal; }
+  td.l, th.l { text-align:left; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .dim { color:var(--dim); } .cy { color:var(--cy); }
+  .big { font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin:4px 0; }
+  button { background:#2b313b; color:var(--fg); border:1px solid #3a414d; border-radius:4px; padding:3px 9px; cursor:pointer; font:inherit; }
+  button:hover { background:#353c48; } button.pri { background:#1f5f8b; border-color:#2a7ab3; }
+  input { background:#111418; color:var(--fg); border:1px solid #3a414d; border-radius:3px; padding:2px 4px; font:inherit; width:62px; }
+  input.w { width:84px; }
+  #targets input[type=number] { width:50px; }
+  #targets button { white-space:nowrap; padding:2px 6px; }
+  select { background:#111418; color:var(--fg); border:1px solid #3a414d; font:inherit; }
+  .note { color:var(--dim); font-size:12px; margin:3px 0; }
+  #msg { position:fixed; right:520px; top:10px; max-width:520px; padding:6px 10px; border-radius:5px; background:#000c; display:none; }
+  tr.sel td { background:#24303d; }
+</style>
+</head>
+<body>
+<div id="view">
+  <div id="labels"></div>
+  <canvas id="top" width="330" height="330"></canvas>
+  <div class="cap" style="left:16px; bottom:322px">Top view 1.2 m × 1.2 m (5 cm grid), +x up = towards thrower</div>
+  <canvas id="trace" width="300" height="110"></canvas>
+  <div class="cap" style="left:356px; bottom:102px">LiDAR yaw, last 10 s (°)</div>
+</div>
+<div id="side">
+  <div id="msg"></div>
+  <h2>Status</h2>
+  <div id="status" class="note">Connecting...</div>
+  <div class="row">Marker reflectivity threshold <input id="thr" type="number" step="5"> <button id="thrSet">Set</button>
+    <span class="note">(= ball node --pose-thr)</span></div>
+
+  <h2>Robot pose (LiDAR, 1 s median)</h2>
+  <div class="row">
+    <div>x <span id="px" class="big">–</span> cm</div>
+    <div style="margin-left:14px">y <span id="py" class="big">–</span> cm</div>
+    <div style="margin-left:14px">yaw <span id="pw" class="big">–</span>°</div>
+  </div>
+  <div id="pmode" class="note"></div>
+  <div id="pstd" class="note"></div>
+  <div id="perr" class="note"></div>
+  <table id="pcmp"></table>
+
+  <h2>Pick points → fit rigid body</h2>
+  <div class="row">Next click assigns:
+    <label><input type="radio" name="role" value="T" checked style="width:auto"> <b style="color:#ff6bd6">T</b> Trunk point (= robot position)</label>
+    <label><input type="radio" name="role" value="L" style="width:auto"> <b style="color:#ff6bd6">L</b> L shoulder</label>
+    <label><input type="radio" name="role" value="R" style="width:auto"> <b style="color:#ff6bd6">R</b> R shoulder</label></div>
+  <div class="note">Click a bright point (orange / green ring) in the 3D or top view, or a row in the candidate table. The role advances automatically. Picked points follow the robot when it moves (tracking gate 15 cm).</div>
+  <table id="selT"></table>
+  <div class="row"><button id="unpick">Clear picks</button>
+    Offset (Trunk point → desired robot origin, body frame): fwd <input id="offF" type="number" step="0.5" value="0"> left <input id="offL" type="number" step="0.5" value="0"> cm</div>
+  <div class="row"><button id="fitBody" class="pri">Fit rigid body (robot still, 1 s mean)</button></div>
+  <div class="note">Body frame: origin = Trunk point (plus offset) projected to the floor, x forward = perpendicular to the L→R shoulder line, z up. After the fit, every frame the 3-point rigid body is aligned to the 3 picked points to get position and heading.<br>
+    If the shoulder balls are mounted on the arm's shoulder joint part (not the torso shell), they move with the arm. The arm pose is fixed while standing ready, so this is fine, but the arm pose must be the same when building and using the template.</div>
+  <div id="fitOut" class="note cy"></div>
+
+  <h2>Marker candidates (small bright clusters)</h2>
+  <table id="cands"></table>
+  <div class="note">Green = usable by the auto fit (the ball node uses the auto fit for the robot). Rejection reasons: too big (≥ 10 cm, e.g. the ball), low hit rate (not seen every frame), height outside template range. Click a row to pick it as the current role.</div>
+
+  <h2>Distance check (tape vs LiDAR)</h2>
+  <table id="dist"></table>
+  <div class="note">T-L, T-R, L-R = the 3 picked points (if not all picked, the first three green candidates, labeled 1, 2, 3). Enter tape measurements in the last column; the difference should be ≤ 1 cm.</div>
+
+  <h2>Template</h2>
+  <div id="tpl" class="note"></div>
+  <div class="row"><button id="tplWrite" class="pri">Write to calibration (calib.json)</button> <button id="tplDiscard">Discard unsaved template</button></div>
+  <div class="note">Once written, the ball node (<code>--robot-pose</code>) uses this template for the auto fit and sends the pose to the robot (<code>run.py --pose use</code>). In the comparison table above, the "auto" and "manual" rows should agree.</div>
+  <details><summary class="dim">Other ways</summary>
+  <div class="row"><b>a)</b> Robot on home, facing +x: <button id="tplHere">Save current stance as template</button></div>
+  <div class="note">Simple, but any placement error (eyeballed) is baked into the template.</div>
+  <div><b>c)</b> Body coordinates (cm; x forward, y left, z up; order T, L, R)</div>
+  <table id="bodyT"></table>
+  <div class="row"><button id="tplBody">Build from body coords</button></div>
+  </details>
+
+  <h2>Verify: known positions</h2>
+  <div class="note">First tape the +x axis on the floor with the ball (see "Floor axis" below), then tape these positions along it. The selected target is the white arrow in the view. Put the robot there and click "Capture" (2 s). Pass: position ≤ 2.5 cm and yaw ≤ 2°.</div>
+  <table id="targets"></table>
+  <div class="row"><button id="tAdd">+ Target</button> <button id="tReset">Reset defaults</button>
+    Capture time <input id="dur" type="number" value="2" step="0.5"> s</div>
+  <div class="note">Angle lines: from the origin, a lateral offset at 1 m of 17.6 cm = 10°, 36.4 cm = 20°.</div>
+  <table id="results"></table>
+  <div class="row"><button id="rClear">Clear results</button> <button id="rCsv">Export CSV</button>
+    <span class="note">(the server also appends to ~/k1_marker_verify/results.jsonl)</span></div>
+
+  <h2>Floor axis (with the ball)</h2>
+  <div id="ball" class="note">No ball seen</div>
+  <div class="note">Put the ball where it reads (0, 0) and tape a cross; then put it at x ≈ 200 cm, y = 0 and tape a dot. The line through both is the field +x axis (straight ahead as the LiDAR sees it). The ball centre estimate has a ~3 cm systematic bias, the same direction both times, so the axis direction is barely affected.</div>
+
+  <div id="fakeBox" style="display:none">
+    <h2>Fake LiDAR (--fake)</h2>
+    <div class="row">Robot x <input id="fx" type="number" step="1" value="0"> y <input id="fy" type="number" step="1" value="0"> cm
+      yaw <input id="fw" type="number" step="1" value="0">° <button id="fSet">Place</button></div>
+    <div class="row">Marker skew <input id="fb" type="number" step="0.5" value="0">° (rotation of the real layout vs the ideal symmetric one)</div>
+    <div class="row">Ball <button id="fb0">Put at (0,0)</button> <button id="fb2">Put at (2,0)</button> <button id="fbx">Remove</button></div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const $ = (id) => document.getElementById(id);
+const f1 = (v) => (v == null || !isFinite(v) ? "–" : v.toFixed(1));
+const f2 = (v) => (v == null || !isFinite(v) ? "–" : v.toFixed(2));
+const deg = (r) => (r * 180) / Math.PI;
+let S = null;
+let cloud = new Float32Array(0);
+
+function msg(t, bad) {
+  const m = $("msg");
+  m.textContent = t; m.style.display = "block"; m.style.color = bad ? "#ff8080" : "#9ff0b8";
+  clearTimeout(msg.h); msg.h = setTimeout(() => (m.style.display = "none"), bad ? 7000 : 4000);
+}
+async function cmd(o) {
+  const r = await (await fetch("/cmd", { method: "POST", body: JSON.stringify(o) })).json();
+  if (!r.ok) msg(r.error, true);
+  else if (r.warn) msg(r.warn, true);
+  return r;
+}
+
+// ------------------------------------------------------------------ 3D
+const view = $("view");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.domElement.className = "gl";
+view.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101216);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.02, 100);
+camera.up.set(0, 0, 1);
+camera.position.set(-2.2, 1.6, 2.0);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0, 0.5);
+controls.update();
+
+const MAXP = 60000;
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(MAXP * 3), 3));
+pGeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(MAXP * 3), 3));
+scene.add(new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.012, vertexColors: true })));
+
+const grid = new THREE.GridHelper(4, 40, 0x333a44, 0x22272e);
+grid.rotation.x = Math.PI / 2;
+scene.add(grid);
+function line(pts, color) {
+  const g = new THREE.BufferGeometry().setFromPoints(pts.map((p) => new THREE.Vector3(...p)));
+  return new THREE.Line(g, new THREE.LineBasicMaterial({ color }));
+}
+scene.add(line([[0, 0, 0.002], [1, 0, 0.002]], 0xff4040));
+scene.add(line([[0, 0, 0.002], [0, 1, 0.002]], 0x40ff40));
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.095, 0.105, 64), new THREE.MeshBasicMaterial({ color: 0x38d3e8, side: THREE.DoubleSide }));
+ring.position.z = 0.003;
+scene.add(ring);
+const lidarBox = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.08), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true }));
+scene.add(lidarBox);
+
+const sphereGeo = new THREE.SphereGeometry(0.022, 12, 8);
+const candMeshes = [], candLbls = [];
+for (let i = 0; i < 12; i++) {
+  const m = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ color: 0x3ecf6e, wireframe: true }));
+  m.visible = false; scene.add(m); candMeshes.push(m);
+  const d = document.createElement("div"); d.className = "lbl"; $("labels").appendChild(d); candLbls.push(d);
+}
+const selMeshes = {};
+for (const r of ["T", "L", "R"]) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.04, 16, 10), new THREE.MeshBasicMaterial({ color: 0xff6bd6, wireframe: true }));
+  m.visible = false; scene.add(m); selMeshes[r] = m;
+}
+const tplLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([0, 1, 2].map(() => new THREE.Vector3())),
+  new THREE.LineBasicMaterial({ color: 0x38d3e8 }));
+scene.add(tplLine);
+const poseArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.45, 0x38d3e8, 0.1, 0.06);
+scene.add(poseArrow);
+const tgtArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.45, 0xffffff, 0.1, 0.06);
+scene.add(tgtArrow);
+const ballMeshes = [0, 1, 2].map(() => {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 10), new THREE.MeshBasicMaterial({ color: 0xffe040, wireframe: true }));
+  m.visible = false; scene.add(m); return m;
+});
+
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener("resize", resize); resize();
+
+function updateCloud() {
+  const n = Math.min(cloud.length / 4, MAXP);
+  const P = pGeo.attributes.position.array, C = pGeo.attributes.color.array;
+  const thr = S ? S.thr : 100;
+  for (let i = 0; i < n; i++) {
+    const x = cloud[4 * i], y = cloud[4 * i + 1], z = cloud[4 * i + 2], I = cloud[4 * i + 3];
+    P[3 * i] = x; P[3 * i + 1] = y; P[3 * i + 2] = z;
+    if (I >= thr) { C[3 * i] = 1; C[3 * i + 1] = 0.6; C[3 * i + 2] = 0.15; }
+    else { const k = Math.min(1, Math.max(0, z / 1.2)); C[3 * i] = 0.25 + 0.35 * k; C[3 * i + 1] = 0.3 + 0.4 * k; C[3 * i + 2] = 0.4 + 0.5 * k; }
+  }
+  pGeo.setDrawRange(0, n);
+  pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
+}
+
+function project(p) {
+  const v = new THREE.Vector3(...p).project(camera);
+  if (v.z > 1) return null;
+  return [((v.x + 1) / 2) * view.clientWidth, ((1 - v.y) / 2) * view.clientHeight];
+}
+
+function update3D() {
+  if (!S) return;
+  lidarBox.position.set(...S.lidar_f);
+  const C = S.cands || [];
+  const okIdx = {}; let k = 0;
+  C.forEach((c, i) => { if (c.ok && k < 3) okIdx[i] = ++k; });
+  candMeshes.forEach((m, i) => {
+    const c = C[i];
+    m.visible = !!c;
+    if (c) { m.position.set(...c.f); m.material.color.set(c.ok ? 0x3ecf6e : 0xff5d5d); }
+  });
+  for (const r of ["T", "L", "R"]) {
+    const v = (S.sel || {})[r], m = selMeshes[r];
+    m.visible = !!v;
+    if (v) { m.position.set(...v.f); m.material.color.set(v.lost ? 0xff5d5d : 0xff6bd6); }
+  }
+  const T = S.matched;
+  tplLine.visible = !!T;
+  if (T) { tplLine.geometry.setFromPoints(T.map((m) => new THREE.Vector3(...m.t))); }
+  const p = S.pose;
+  poseArrow.visible = !!p;
+  if (p) { poseArrow.position.set(p.x, p.y, 0.01); poseArrow.setDirection(new THREE.Vector3(Math.cos(p.yaw), Math.sin(p.yaw), 0)); }
+  const t = selTarget();
+  tgtArrow.visible = !!t;
+  if (t) { const w = (t.yaw * Math.PI) / 180; tgtArrow.position.set(t.x / 100, t.y / 100, 0.006); tgtArrow.setDirection(new THREE.Vector3(Math.cos(w), Math.sin(w), 0)); }
+  ballMeshes.forEach((m, i) => { const b = (S.ball_now || [])[i]; m.visible = !!b; if (b) m.position.set(...b.f); });
+}
+
+function labels() {
+  if (!S) return;
+  const C = S.cands || [];
+  let k = 0;
+  candLbls.forEach((d, i) => {
+    const c = C[i];
+    const q = c && project(c.f);
+    if (!q) { d.style.display = "none"; return; }
+    d.style.display = "block"; d.style.left = q[0] + "px"; d.style.top = q[1] + "px";
+    d.style.color = c.ok ? "#7ff0a0" : "#ff9090";
+    const rl = roleOf(c);
+    if (rl) { d.style.color = "#ff6bd6"; d.style.fontWeight = "bold"; d.textContent = rl; return; }
+    d.style.fontWeight = "normal";
+    d.textContent = c.ok && k < 3 ? `${++k}` : c.ok ? "✓" : c.why;
+  });
+}
+
+// ------------------------------------------------------------------ top view
+function drawTop() {
+  const cv = $("top"), g = cv.getContext("2d"), W = cv.width;
+  g.clearRect(0, 0, W, W);
+  const c = S && S.pose ? [S.pose.x, S.pose.y] : [0, 0];
+  drawTop.c = c;
+  const span = 1.2, sc = W / span;
+  const X = (x, y) => [W / 2 - (y - c[1]) * sc, W / 2 - (x - c[0]) * sc]; // +x up, +y left
+  for (let v = -0.6; v <= 0.6001; v += 0.05) {
+    const major = Math.abs(Math.round(v * 100) % 10) < 1e-6;
+    g.strokeStyle = major ? "#2e3540" : "#1c2027"; g.lineWidth = 1;
+    let a = X(c[0] + v, c[1] - 1), b = X(c[0] + v, c[1] + 1);
+    const gx = Math.round((c[0] + v) * 20) / 20, gy = Math.round((c[1] + v) * 20) / 20;
+    a = X(gx, c[1] - 1); b = X(gx, c[1] + 1); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke();
+    a = X(c[0] - 1, gy); b = X(c[0] + 1, gy); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke();
+  }
+  // field axes + home ring
+  g.strokeStyle = "#ff4040"; g.beginPath(); g.moveTo(...X(0, 0)); g.lineTo(...X(1, 0)); g.stroke();
+  g.strokeStyle = "#40ff40"; g.beginPath(); g.moveTo(...X(0, 0)); g.lineTo(...X(0, 1)); g.stroke();
+  g.strokeStyle = "#38d3e8"; g.beginPath(); g.arc(...X(0, 0), 0.1 * sc, 0, 7); g.stroke();
+  // cloud: robot height points
+  const n = cloud.length / 4, thr = S ? S.thr : 100;
+  for (let i = 0; i < n; i++) {
+    const x = cloud[4 * i], y = cloud[4 * i + 1], z = cloud[4 * i + 2], I = cloud[4 * i + 3];
+    if (z < 0.05 || Math.abs(x - c[0]) > span / 2 || Math.abs(y - c[1]) > span / 2) continue;
+    const q = X(x, y);
+    g.fillStyle = I >= thr ? "#ff9a2e" : "#56606e";
+    g.fillRect(q[0] - 1, q[1] - 1, I >= thr ? 3 : 2, I >= thr ? 3 : 2);
+  }
+  if (!S) return;
+  let k = 0;
+  (S.cands || []).forEach((cd) => {
+    const q = X(cd.f[0], cd.f[1]);
+    g.strokeStyle = cd.ok ? "#3ecf6e" : "#ff5d5d"; g.lineWidth = 1.5;
+    g.beginPath(); g.arc(...q, 7, 0, 7); g.stroke();
+    if (cd.ok && k < 3) { g.fillStyle = "#9ff0b8"; g.font = "12px sans-serif"; g.fillText(String(++k), q[0] + 9, q[1] - 6); }
+  });
+  Object.entries(S.sel || {}).forEach(([r, v]) => {
+    const q = X(v.f[0], v.f[1]);
+    g.strokeStyle = v.lost ? "#ff5d5d" : "#ff6bd6"; g.lineWidth = 2.5;
+    g.beginPath(); g.arc(...q, 10, 0, 7); g.stroke();
+    g.fillStyle = "#ff6bd6"; g.font = "bold 13px sans-serif"; g.fillText(r, q[0] - 18, q[1] + 4);
+  });
+  (S.matched || []).forEach((m) => {
+    const q = X(m.t[0], m.t[1]);
+    g.strokeStyle = "#38d3e8"; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(q[0] - 5, q[1]); g.lineTo(q[0] + 5, q[1]); g.moveTo(q[0], q[1] - 5); g.lineTo(q[0], q[1] + 5); g.stroke();
+  });
+  const arrow = (x, y, yaw, col) => {
+    const a = X(x, y), b = X(x + 0.3 * Math.cos(yaw), y + 0.3 * Math.sin(yaw));
+    g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke();
+    g.beginPath(); g.arc(...a, 3, 0, 7); g.stroke();
+  };
+  const t = selTarget();
+  if (t) arrow(t.x / 100, t.y / 100, (t.yaw * Math.PI) / 180, "#ffffff");
+  if (S.pose) arrow(S.pose.x, S.pose.y, S.pose.yaw, "#38d3e8");
+}
+
+function drawTrace() {
+  const cv = $("trace"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  const tr = (S && S.trace) || [];
+  if (tr.length < 2) return;
+  const ys = tr.map((p) => p[1]);
+  let lo = Math.min(...ys), hi = Math.max(...ys);
+  if (hi - lo < 4) { const m = (hi + lo) / 2; lo = m - 2; hi = m + 2; }
+  const X = (t) => W - 4 + (t / 10) * (W - 30), Y = (v) => H - 8 - ((v - lo) / (hi - lo)) * (H - 22);
+  g.strokeStyle = "#38d3e8"; g.lineWidth = 1.5; g.beginPath();
+  tr.forEach((p, i) => (i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))));
+  g.stroke();
+  g.fillStyle = "#8a92a0"; g.font = "10px sans-serif";
+  g.fillText(hi.toFixed(1), 2, 20); g.fillText(lo.toFixed(1), 2, H - 4);
+}
+
+// ------------------------------------------------------------------ side panel
+const DEFAULT_TARGETS = [
+  ["Origin", 0, 0, 0], ["Fwd 20", 20, 0, 0], ["Back 20", -20, 0, 0], ["Left 20", 0, 20, 0], ["Right 20", 0, -20, 0],
+  ["Turn L 10°", 0, 0, 10], ["Turn R 10°", 0, 0, -10], ["Turn L 20°", 0, 0, 20], ["Turn R 20°", 0, 0, -20],
+].map(([name, x, y, yaw]) => ({ name, x, y, yaw }));
+let targets = JSON.parse(localStorage.getItem("k1mt_targets") || "null") || DEFAULT_TARGETS.map((t) => ({ ...t }));
+let selT = Number(localStorage.getItem("k1mt_sel") || 0);
+const saveT = () => { localStorage.setItem("k1mt_targets", JSON.stringify(targets)); localStorage.setItem("k1mt_sel", selT); };
+const selTarget = () => targets[selT];
+
+function renderTargets() {
+  const tb = $("targets");
+  tb.innerHTML = `<tr><th></th><th class="l">Name</th><th>x cm</th><th>y cm</th><th>yaw °</th><th></th><th></th></tr>`;
+  targets.forEach((t, i) => {
+    const tr = document.createElement("tr");
+    if (i === selT) tr.className = "sel";
+    tr.innerHTML = `<td><input type="radio" name="ts" ${i === selT ? "checked" : ""}></td>
+      <td class="l"><input class="w" value="${t.name}"></td><td><input type="number" value="${t.x}"></td>
+      <td><input type="number" value="${t.y}"></td><td><input type="number" value="${t.yaw}"></td>
+      <td><button>Capture</button></td><td><button title="Delete">×</button></td>`;
+    const [rad, nm, ix, iy, iw] = tr.querySelectorAll("input");
+    const [bc, bd] = tr.querySelectorAll("button");
+    rad.onchange = () => { selT = i; saveT(); renderTargets(); };
+    nm.onchange = () => { t.name = nm.value; saveT(); };
+    ix.onchange = () => { t.x = Number(ix.value); saveT(); };
+    iy.onchange = () => { t.y = Number(iy.value); saveT(); };
+    iw.onchange = () => { t.yaw = Number(iw.value); saveT(); };
+    bc.onclick = async () => {
+      selT = i; saveT(); renderTargets();
+      const r = await cmd({ cmd: "capture", dur: Number($("dur").value) || 2, target: { name: t.name, x: t.x / 100, y: t.y / 100, yaw_deg: t.yaw } });
+      if (r.ok) msg(`Capturing "${t.name}"...`);
+    };
+    bd.onclick = () => { targets.splice(i, 1); selT = Math.min(selT, targets.length - 1); saveT(); renderTargets(); };
+    tb.appendChild(tr);
+  });
+}
+$("tAdd").onclick = () => { targets.push({ name: "New target", x: 0, y: 0, yaw: 0 }); saveT(); renderTargets(); };
+$("tReset").onclick = () => { targets = DEFAULT_TARGETS.map((t) => ({ ...t })); selT = 0; saveT(); renderTargets(); };
+renderTargets();
+
+const tape = JSON.parse(localStorage.getItem("k1mt_tape") || "[null,null,null]");
+const bodyT = JSON.parse(localStorage.getItem("k1mt_body") || "null") || [[-8, 12, 78], [-8, -12, 78], [-7, -7, 60]];
+(function renderBody() {
+  const tb = $("bodyT");
+  tb.innerHTML = `<tr><th class="l">Point</th><th>x</th><th>y</th><th>z</th></tr>`;
+  bodyT.forEach((p, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="l">${i + 1}</td>` + p.map((v) => `<td><input type="number" step="0.5" value="${v}"></td>`).join("");
+    tr.querySelectorAll("input").forEach((inp, j) => (inp.onchange = () => { bodyT[i][j] = Number(inp.value); localStorage.setItem("k1mt_body", JSON.stringify(bodyT)); }));
+    tb.appendChild(tr);
+  });
+})();
+
+function renderSide() {
+  const s = S;
+  const cal = s.calib;
+  $("status").innerHTML = `${s.fake ? '<b class="bad">Fake LiDAR</b> · ' : ""}Cloud <b class="${s.hz > 5 ? "ok" : "bad"}">${f1(s.hz)} Hz</b> · ${s.n_raw} pts (shown ${s.n_cloud})<br>
+    Calibration ${cal.path || "(no file)"} ${cal.saved ? "saved " + cal.saved : "<span class='bad'>not found, using defaults</span>"}<br>
+    home_b = (${f2(cal.home_x_b)}, ${f2(cal.home_y_b)}) m, LiDAR height ${f2(cal.lidar_height)} m, field yaw ${f2(cal.yaw_deg)}°`;
+  if (document.activeElement !== $("thr")) $("thr").value = s.thr;
+  if (document.activeElement !== $("offF")) $("offF").value = +(s.offset[0] * 100).toFixed(1);
+  if (document.activeElement !== $("offL")) $("offL").value = +(s.offset[1] * 100).toFixed(1);
+  const st = s.stat || (s.mode === "manual" && s.geo_pose ? { ...s.geo_pose, geo: true } : null);
+  $("px").textContent = st ? f1(st.x * 100) : "–";
+  $("py").textContent = st ? f1(st.y * 100) : "–";
+  $("pw").textContent = st ? f1(deg(st.yaw)) : "–";
+  $("pmode").innerHTML = s.mode === "manual"
+    ? (s.template ? "Source: <b>3 picked points → rigid body fit</b>" : 'Source: <b>3 picked points → geometric pose</b> (no rigid body fit yet: Trunk point + perpendicular to the shoulder line)')
+    : "Source: <b>auto fit</b> (= what the ball node sends to the robot)";
+  const pr = (n, p, extra) => `<tr><td class="l">${n}</td><td>${p ? f1(p.x * 100) : "–"}</td><td>${p ? f1(p.y * 100) : "–"}</td><td>${p ? f1(deg(p.yaw)) : "–"}</td><td>${extra ?? ""}</td></tr>`;
+  $("pcmp").innerHTML = `<tr><th class="l">Per frame</th><th>x cm</th><th>y cm</th><th>yaw °</th><th></th></tr>` +
+    pr("Auto fit (robot gets this)", s.auto_pose, s.auto_pose ? `resid ${f1(s.auto_pose.rms * 100)} cm` : s.template ? "not found" : "no template") +
+    pr("Manual rigid body", s.man_pose, s.man_pose ? `resid ${f1(s.man_pose.rms * 100)} cm` : "") +
+    pr("Geometric (T + shoulder line)", s.geo_pose, s.geo_pose ? `shoulder width ${f1(s.geo_pose.width * 100)} cm` : "");
+  $("pstd").innerHTML = st ? `1 s jitter σ: x ${f2(st.sx_cm)} cm, y ${f2(st.sy_cm)} cm, yaw ${f2(st.syaw_deg)}° (${st.n} poses)` +
+    (s.pose ? `, fit residual ${f1(s.pose.rms * 100)} cm` : "") : (st && st.geo ? "(geometric pose, no filter stats)" : s.template ? '<span class="bad">markers not recognized</span>' : "No template: pick points and fit the rigid body first");
+  const t = selTarget();
+  if (st && t) {
+    const ex = st.x * 100 - t.x, ey = st.y * 100 - t.y;
+    let ew = deg(st.yaw) - t.yaw; ew = ((ew + 540) % 360) - 180;
+    const ok = Math.hypot(ex, ey) <= 2.5 && Math.abs(ew) <= 2;
+    $("perr").innerHTML = `vs target "${t.name}": <span class="${ok ? "ok" : "bad"}">Δx ${f1(ex)} cm, Δy ${f1(ey)} cm, Δyaw ${f1(ew)}°</span>`;
+  } else $("perr").textContent = "";
+  if (s.job) msg(`Capturing "${s.job.name}"... ${s.job.left} s left`);
+
+  // candidates
+  let k = 0;
+  $("cands").innerHTML = `<tr><th>#</th><th>x</th><th>y</th><th>z (cm)</th><th>pts</th><th>hit</th><th>size</th><th>spread</th><th class="l">status</th></tr>` +
+    (s.cands || []).map((c, i) => `<tr data-i="${i}" style="cursor:pointer"><td>${roleOf(c) ? `<b style="color:#ff6bd6">${roleOf(c)}</b>` : c.ok && k < 3 ? ++k : ""}</td><td>${f1(c.f[0] * 100)}</td><td>${f1(c.f[1] * 100)}</td><td>${f1(c.f[2] * 100)}</td>
+      <td>${c.n}</td><td>${Math.round(c.hit * 100)}%</td><td>${f1(c.ext_cm)}</td><td>${f2(c.std_cm)}</td>
+      <td class="l ${c.ok ? "ok" : "bad"}">${c.ok ? "usable" : c.why}</td></tr>`).join("");
+
+  $("selT").innerHTML = `<tr><th class="l">Role</th><th>x</th><th>y</th><th>z (cm)</th><th class="l">Status</th><th></th></tr>` +
+    ["T", "L", "R"].map((r) => {
+      const v = (s.sel || {})[r];
+      return `<tr><td class="l"><b style="color:#ff6bd6">${r}</b> ${ROLE_NAME[r]}</td>` + (v
+        ? `<td>${f1(v.f[0] * 100)}</td><td>${f1(v.f[1] * 100)}</td><td>${f1(v.f[2] * 100)}</td><td class="l ${v.lost ? "bad" : "ok"}">${v.lost ? "lost" : "tracking"}</td><td><button data-r="${r}">×</button></td>`
+        : `<td colspan="4" class="l dim">not picked</td><td></td>`) + "</tr>";
+    }).join("");
+
+  // distances
+  const manual = !!s.sel_dist;
+  const names = manual ? ["T-L", "T-R", "L-R"] : ["1-2", "1-3", "2-3"];
+  const D = manual ? s.sel_dist : s.ok3_dist, TD = s.tpl_dist;
+  if (!$("dist").contains(document.activeElement)) $("dist").innerHTML = `<tr><th class="l">Pair</th><th>LiDAR cm</th><th>tpl cm</th><th>tape cm</th><th>LiDAR−tape</th></tr>` +
+    names.map((n, i) => {
+      const dd = D && tape[i] != null && tape[i] !== "" ? D[i] * 100 - Number(tape[i]) : null;
+      return `<tr><td class="l">${n}</td><td>${D ? f1(D[i] * 100) : "–"}</td><td>${TD ? f1(TD[i] * 100) : "–"}</td>
+        <td><input data-i="${i}" type="number" step="0.1" value="${tape[i] ?? ""}"></td>
+        <td class="${dd == null ? "" : Math.abs(dd) <= 1 ? "ok" : "bad"}">${dd == null ? "" : f1(dd)}</td></tr>`;
+    }).join("");
+  $("dist").querySelectorAll("input").forEach((inp) => {
+    inp.onchange = () => { tape[Number(inp.dataset.i)] = inp.value === "" ? null : Number(inp.value); localStorage.setItem("k1mt_tape", JSON.stringify(tape)); };
+  });
+
+  // template
+  const T = s.template;
+  $("tpl").innerHTML = T ? `Current template (source: <b class="${s.unsaved ? "bad" : "ok"}">${s.tpl_source}</b>): ` +
+    T.map((p, i) => `${["T", "L", "R"][i]}=(${p.map((v) => f1(v * 100)).join(", ")})`).join("  ") + " cm" +
+    (s.unsaved ? '<br><span class="bad">Not yet written to calib.json: the robot and the ball node still use the old template.</span>' : "")
+    : '<span class="bad">No template.</span> The pose sent to the robot needs one.';
+
+  // results
+  $("results").innerHTML = `<tr><th class="l">Target</th><th>measured x,y cm / yaw°</th><th>σ</th><th>error</th><th></th></tr>` +
+    (s.results || []).slice().reverse().map((r) => r.meas
+      ? `<tr><td class="l">${r.name}</td><td>${f1(r.meas[0] * 100)}, ${f1(r.meas[1] * 100)} / ${f1(r.meas[2])}</td>
+          <td>${f1(r.std[0])},${f1(r.std[1])} / ${f1(r.std[2])}</td><td>${f1(r.err[0])}, ${f1(r.err[1])} / ${f1(r.err[2])}</td>
+          <td class="${r.ok ? "ok" : "bad"}">${r.ok ? "pass" : "fail"}</td></tr>`
+      : `<tr><td class="l">${r.name}</td><td colspan="4" class="bad l">${r.note}</td></tr>`).join("");
+
+  // ball
+  $("ball").innerHTML = s.ball ? `Ball (1 s mean): x <b class="big">${f1(s.ball.f[0] * 100)}</b> cm, y <b class="big">${f1(s.ball.f[1] * 100)}</b> cm
+      <span class="dim">σ ${f2(s.ball.std_cm)} cm</span>` : "No ball seen (bright cluster, reflectivity ≥ 120, size 8–35 cm)";
+  $("fakeBox").style.display = s.fake ? "block" : "none";
+}
+
+// ------------------------------------------------------------------ buttons
+$("thrSet").onclick = () => cmd({ cmd: "thr", value: Number($("thr").value) });
+$("tplHere").onclick = async () => { const r = await cmd({ cmd: "tpl_here" }); if (r.ok) msg("Saved as local template; check it, then click \"Write to calibration\""); };
+// ---- picking
+let role = "T";
+const ROLE_NAME = { T: "Trunk", L: "L shoulder", R: "R shoulder" };
+document.querySelectorAll("input[name=role]").forEach((r) => (r.onchange = () => (role = r.value)));
+function setRole(r) { role = r; document.querySelector(`input[name=role][value=${r}]`).checked = true; }
+function roleOf(c) {
+  const sel = (S && S.sel) || {};
+  for (const r of ["T", "L", "R"]) if (sel[r] && Math.hypot(sel[r].f[0] - c.f[0], sel[r].f[1] - c.f[1], sel[r].f[2] - c.f[2]) < 0.005) return r;
+  return null;
+}
+async function pick(c) {
+  const r = await cmd({ cmd: "pick", role, f: c.f });
+  if (r.ok) {
+    const used = new Set(Object.keys((S && S.sel) || {})); used.add(role);
+    const next = ["T", "L", "R"].find((x) => !used.has(x)) || { T: "L", L: "R", R: "T" }[role];
+    msg(`${ROLE_NAME[role]} picked`); setRole(next);
+  }
+}
+$("cands").onclick = (e) => { const tr = e.target.closest("tr[data-i]"); if (tr && S) pick(S.cands[Number(tr.dataset.i)]); };
+$("selT").onclick = (e) => { const b = e.target.closest("button[data-r]"); if (b) { cmd({ cmd: "unpick", role: b.dataset.r }); setRole(b.dataset.r); } };
+$("unpick").onclick = () => { cmd({ cmd: "unpick" }); setRole("T"); };
+const sendOffset = () => cmd({ cmd: "offset", fwd: Number($("offF").value) / 100, left: Number($("offL").value) / 100 });
+$("offF").onchange = sendOffset; $("offL").onchange = sendOffset;
+$("fitBody").onclick = async () => {
+  await sendOffset();
+  const r = await cmd({ cmd: "fit_body" });
+  if (!r.ok) return;
+  const p = r.pose, tr = r.trunk_rel_cm;
+  $("fitOut").innerHTML = (r.note ? `<span class="bad">${r.note}</span><br>` : "") +
+    `At fit time the robot was at x ${f1(p.x * 100)} cm, y ${f1(p.y * 100)} cm, heading ${f1(p.yaw_deg)}°. Shoulder width ${f1(r.width_cm)} cm, L/R shoulder height difference ${f1(r.dz_sh_cm)} cm (should be near 0; otherwise the robot is leaning or the balls are placed asymmetrically).<br>` +
+    `Trunk point relative to the shoulder midpoint: fwd ${f1(tr[0])}, left ${f1(tr[1])}, up ${f1(tr[2])} cm ("left" should be near 0 if it sits on the back centreline).<br>` +
+    `Template T/L/R = ${r.T.map((q) => "(" + q.map((v) => f1(v * 100)).join(", ") + ")").join(" ")} cm. Check it, then click "Write to calibration".`;
+};
+// click a bright point in the 3D view / top view
+let down = null;
+renderer.domElement.addEventListener("pointerdown", (e) => (down = [e.clientX, e.clientY]));
+renderer.domElement.addEventListener("pointerup", (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || !S) return;
+  const rc = renderer.domElement.getBoundingClientRect();
+  let best = null;
+  (S.cands || []).forEach((c) => {
+    const q = project(c.f); if (!q) return;
+    const d = Math.hypot(q[0] - (e.clientX - rc.left), q[1] - (e.clientY - rc.top));
+    if (d < 20 && (!best || d < best[0])) best = [d, c];
+  });
+  if (best) pick(best[1]); else msg("No bright cluster here (click the green / red ball near orange points)", true);
+});
+$("top").addEventListener("click", (e) => {
+  if (!S) return;
+  const cv = $("top"), rc = cv.getBoundingClientRect(), W = cv.width, sc = W / 1.2, c = drawTop.c || [0, 0];
+  const px = ((e.clientX - rc.left) * W) / rc.width, py = ((e.clientY - rc.top) * W) / rc.height;
+  const y = c[1] - (px - W / 2) / sc, x = c[0] - (py - W / 2) / sc;
+  let best = null;
+  (S.cands || []).forEach((cd) => { const d = Math.hypot(cd.f[0] - x, cd.f[1] - y); if (d < 0.05 && (!best || d < best[0])) best = [d, cd]; });
+  if (best) pick(best[1]); else msg("No bright cluster here", true);
+});
+$("tplBody").onclick = async () => { const r = await cmd({ cmd: "tpl_body", T: bodyT.map((p) => p.map((v) => v / 100)) }); if (r.ok) msg("Local template built"); };
+$("tplWrite").onclick = async () => { const r = await cmd({ cmd: "tpl_write" }); if (r.ok) msg(`Written to ${r.path} (${r.written})`); };
+$("tplDiscard").onclick = () => cmd({ cmd: "tpl_discard" });
+$("rClear").onclick = () => cmd({ cmd: "clear_results" });
+$("rCsv").onclick = () => {
+  const rows = [["time", "name", "tx_cm", "ty_cm", "tyaw_deg", "mx_cm", "my_cm", "myaw_deg", "sx_cm", "sy_cm", "syaw_deg", "ex_cm", "ey_cm", "eyaw_deg", "ok", "n"]];
+  (S.results || []).forEach((r) => rows.push(r.meas ? [r.wall, r.name, r.target[0] * 100, r.target[1] * 100, r.target[2], r.meas[0] * 100, r.meas[1] * 100, r.meas[2], ...r.std, ...r.err, r.ok, r.n]
+    : [r.wall, r.name, r.target[0] * 100, r.target[1] * 100, r.target[2], "", "", "", "", "", "", "", "", "", "false", r.n]));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" }));
+  a.download = "marker_verify.csv"; a.click();
+};
+$("fSet").onclick = () => cmd({ cmd: "fake", x: Number($("fx").value) / 100, y: Number($("fy").value) / 100, yaw_deg: Number($("fw").value), bias_deg: Number($("fb").value) });
+$("fb").onchange = $("fSet").onclick;
+$("fb0").onclick = () => cmd({ cmd: "fake", ball_x: 0, ball_y: 0 });
+$("fb2").onclick = () => cmd({ cmd: "fake", ball_x: 2, ball_y: 0 });
+$("fbx").onclick = () => cmd({ cmd: "fake", ball_x: 99 });
+
+// ------------------------------------------------------------------ loops
+async function pollState() {
+  try { S = await (await fetch("/state")).json(); renderSide(); update3D(); }
+  catch (e) { $("status").innerHTML = `<span class="bad">Cannot reach server: ${e}</span>`; }
+  setTimeout(pollState, 200);
+}
+async function pollCloud() {
+  try { cloud = new Float32Array(await (await fetch("/cloud.bin")).arrayBuffer()); updateCloud(); } catch (e) { /* retry */ }
+  setTimeout(pollCloud, 250);
+}
+pollState(); pollCloud();
+(function loop() {
+  controls.update(); renderer.render(scene, camera); labels(); drawTop(); drawTrace();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

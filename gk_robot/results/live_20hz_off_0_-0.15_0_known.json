@@ -1,0 +1,581 @@
+{
+ "summary": {
+  "throws": "/tmp/throws20.json",
+  "rate": 20,
+  "n": 40,
+  "offset": [
+   0.0,
+   -0.15,
+   0.0
+  ],
+  "pose": "known",
+  "outcomes": {
+   "wide": 3,
+   "save": 34,
+   "goal": 3
+  },
+  "detect_ms_p50": 89.1419108491398
+ },
+ "episodes": [
+  {
+   "seed": 1000,
+   "target": [
+    0.16881118030287334,
+    0.7084334782091901
+   ],
+   "outcome": "wide",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.08209410439012643,
+    "hand_pts": 23
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1001,
+   "target": [
+    0.017819734197110026,
+    0.31737736236536873
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.05618755337782222,
+    "hand_pts": 22
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1002,
+   "target": [
+    -0.38693478405475623,
+    0.7052540875854902
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.05354503105627373,
+    "hand_pts": 22
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1003,
+   "target": [
+    -0.9252743816468865,
+    0.2559941897634417
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.13221824312349817,
+    "hand_pts": 20
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1004,
+   "target": [
+    -1.0188584058079868,
+    0.33122922632610424
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.08998688089195728,
+    "hand_pts": 24
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1005,
+   "target": [
+    -1.1419377809856088,
+    0.4671633191290312
+   ],
+   "outcome": "goal",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.028738265123684492,
+    "hand_pts": 19
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1006,
+   "target": [
+    -0.0970393828582019,
+    0.9728524813894183
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.08702251807553729,
+    "hand_pts": 18
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1007,
+   "target": [
+    0.8379512251354753,
+    0.8582655594451353
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.09007911731023377,
+    "hand_pts": 18
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1008,
+   "target": [
+    -0.3840589339379221,
+    0.6864201056421735
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.08852452466962912,
+    "hand_pts": 23
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1009,
+   "target": [
+    1.2131300248205663,
+    0.7938481558696368
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.12174279900500551,
+    "hand_pts": 20
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1010,
+   "target": [
+    -0.5217154989950359,
+    0.5689740332425572
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.083392682438717,
+    "hand_pts": 23
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1011,
+   "target": [
+    0.2918190104421228,
+    0.38033877800917254
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.12010191753506749,
+    "hand_pts": 19
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1012,
+   "target": [
+    0.8604170336853711,
+    0.8960584703250788
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.0772748888237409,
+    "hand_pts": 21
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1013,
+   "target": [
+    0.24896592362783854,
+    0.6793718926724979
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.07836157131241617,
+    "hand_pts": 20
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1014,
+   "target": [
+    0.6122811725828796,
+    0.3115170677192509
+   ],
+   "outcome": "goal",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.061921072658152276,
+    "hand_pts": 25
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1015,
+   "target": [
+    0.1478857257869095,
+    0.881256268103607
+   ],
+   "outcome": "wide",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.10990386097692006,
+    "hand_pts": 19
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1016,
+   "target": [
+    0.6683765863999724,
+    0.8992451590136625
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.1437677816837093,
+    "hand_pts": 16
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1017,
+   "target": [
+    1.0669764643069357,
+    0.4066343339974992
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.12775555149419215,
+    "hand_pts": 18
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1018,
+   "target": [
+    -0.8466171716339886,
+    0.8935748705756851
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.07465169675415417,
+    "hand_pts": 18
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1019,
+   "target": [
+    -0.30184809979982674,
+    0.5014604153111577
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.08442459084326437,
+    "hand_pts": 21
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1020,
+   "target": [
+    0.06690896758809695,
+    0.5159285880858079
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.04979097322793713,
+    "hand_pts": 23
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1021,
+   "target": [
+    0.11601526848971844,
+    1.0637705020140857
+   ],
+   "outcome": "wide",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.08697479696711596,
+    "hand_pts": 25
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1022,
+   "target": [
+    0.08803583676926796,
+    0.5005140709108673
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.13920332477428055,
+    "hand_pts": 20
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1023,
+   "target": [
+    0.7373891812749209,
+    0.30088475954253224
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.13158670209813916,
+    "hand_pts": 25
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1024,
+   "target": [
+    0.22160632270388314,
+    0.30638043395010756
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.15284225611249092,
+    "hand_pts": 21
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1025,
+   "target": [
+    -1.0563771297689528,
+    0.8325444881222211
+   ],
+   "outcome": "goal",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.12403342578327337,
+    "hand_pts": 20
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1026,
+   "target": [
+    1.182982722017914,
+    0.492388600576669
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.088047684566118,
+    "hand_pts": 20
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1027,
+   "target": [
+    -0.4492440962698311,
+    0.8751831798464992
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.15253499561222306,
+    "hand_pts": 17
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1028,
+   "target": [
+    0.7319278097245843,
+    0.4223083429853432
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.07032970967702568,
+    "hand_pts": 23
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1029,
+   "target": [
+    -0.057717548310756595,
+    0.7542652533389628
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.11064203962450936,
+    "hand_pts": 23
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1030,
+   "target": [
+    -0.7069128297735006,
+    0.5028988485690207
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.05774624730693212,
+    "hand_pts": 21
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1031,
+   "target": [
+    0.26220329757779837,
+    0.5929638825939036
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.11433816679054942,
+    "hand_pts": 24
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1032,
+   "target": [
+    -0.36267829979769883,
+    0.5040473864297383
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.12974032891215792,
+    "hand_pts": 27
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1033,
+   "target": [
+    -0.9182108228094876,
+    0.31963900714181365
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.08975929702865049,
+    "hand_pts": 25
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1034,
+   "target": [
+    -1.0544661618303508,
+    0.6578847430762835
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.0664938833913773,
+    "hand_pts": 22
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1035,
+   "target": [
+    -0.5802589504048229,
+    0.7083778809173964
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.06634573398623722,
+    "hand_pts": 18
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1036,
+   "target": [
+    0.5731039598584176,
+    0.6305900972452947
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.14192633806960675,
+    "hand_pts": 21
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1037,
+   "target": [
+    0.25347948474809523,
+    0.8432396937743761
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.07916684730444246,
+    "hand_pts": 22
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1038,
+   "target": [
+    -0.7765815534163266,
+    0.589253664179705
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.10617670561186987,
+    "hand_pts": 24
+   },
+   "final": "damp"
+  },
+  {
+   "seed": 1039,
+   "target": [
+    1.147764119040221,
+    0.6971401561633683
+   ],
+   "outcome": "save",
+   "fired": true,
+   "release": {
+    "detect_delay": 0.16840194725664315,
+    "hand_pts": 22
+   },
+   "final": "damp"
+  }
+ ]
+}

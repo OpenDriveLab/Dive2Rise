@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "k1-goalkeeper-mjlab"
+version = "1.0.0"
+description = "Booster K1 humanoid goalkeeper: dive-save and get-up RL tasks for mjlab (MuJoCo Warp)"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+# mjlab: the HybridRobotics research fork (https://github.com/HybridRobotics/mjlab_research,
+# package name "mjlab", 1.6.0, commit 379c55e), the same one the official SuperMimic code
+# uses. It pins mujoco-warp / mujoco 4.0.x, warp-lang, torch and rsl-rl-lib 5.5.2. Install it
+# first (see README.md); upstream mujocolab/mjlab releases were not tested.
+dependencies = [
+  "mjlab>=1.6",
+  "numpy",
+  "torch",
+  "tensorboard>=2.16",
+]
+
+[project.scripts]
+k1-train = "k1_goalkeeper_mjlab.cli:train"
+k1-play = "k1_goalkeeper_mjlab.cli:play"
+k1-list-envs = "k1_goalkeeper_mjlab.cli:list_envs"
+
+[project.optional-dependencies]
+# videos from scripts/point_grid_compare.py (without --no-video)
+viz = ["imageio-ffmpeg", "pillow"]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

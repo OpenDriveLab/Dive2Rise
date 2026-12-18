@@ -1,0 +1,344 @@
+[
+ {
+  "log": "getup_live",
+  "tick": 48,
+  "rpy": [
+   -0.22,
+   -1.48,
+   0.18
+  ],
+  "match": {
+   "frame": 1819,
+   "clip": "bones_05_stand_up_lying_R_002__A475_50hz",
+   "offset": 145,
+   "cost": 0.1237
+  },
+  "mu0.8": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 6.239999999999955,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 1.0,
+   "hip_roll": [
+    -0.04,
+    0.04
+   ]
+  },
+  "mu1.2": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 6.2599999999999545,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 0.95,
+   "hip_roll": [
+    -0.01,
+    0.01
+   ]
+  },
+  "mu1.5": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 6.2599999999999545,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 0.93,
+   "hip_roll": [
+    -0.05,
+    0.04
+   ]
+  }
+ },
+ {
+  "log": "getup_live_2",
+  "tick": 48,
+  "rpy": [
+   -2.86,
+   1.47,
+   2.89
+  ],
+  "match": {
+   "frame": 547,
+   "clip": "bones_02_stand_up_lying_stomach_R_002__A475_50hz",
+   "offset": 110,
+   "cost": 0.2454
+  },
+  "mu0.8": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 8.699999999999903,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 0.88,
+   "hip_roll": [
+    0.0,
+    -0.0
+   ]
+  },
+  "mu1.2": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 8.699999999999903,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 0.83,
+   "hip_roll": [
+    0.02,
+    -0.02
+   ]
+  },
+  "mu1.5": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 8.699999999999903,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 1.0,
+   "hip_roll": [
+    -0.02,
+    0.02
+   ]
+  }
+ },
+ {
+  "log": "getup_live_3",
+  "tick": 48,
+  "rpy": [
+   -0.04,
+   1.51,
+   -1.15
+  ],
+  "match": {
+   "frame": 545,
+   "clip": "bones_02_stand_up_lying_stomach_R_002__A475_50hz",
+   "offset": 108,
+   "cost": 0.8786
+  },
+  "mu0.8": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 7.659999999999925,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 0.92,
+   "hip_roll": [
+    -0.04,
+    0.04
+   ]
+  },
+  "mu1.2": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 7.659999999999925,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 0.91,
+   "hip_roll": [
+    -0.05,
+    0.05
+   ]
+  },
+  "mu1.5": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 7.659999999999925,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 0.91,
+   "hip_roll": [
+    -0.05,
+    0.05
+   ]
+  }
+ },
+ {
+  "log": "getup_live_grass",
+  "tick": 48,
+  "rpy": [
+   -0.02,
+   1.49,
+   -0.36
+  ],
+  "match": {
+   "frame": 1263,
+   "clip": "bones_04_stand_up_lying_stomach_R_002__A473_50hz",
+   "offset": 48,
+   "cost": 0.1268
+  },
+  "mu0.8": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 8.659999999999904,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 1.0,
+   "hip_roll": [
+    -0.01,
+    0.01
+   ]
+  },
+  "mu1.2": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 8.659999999999904,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 1.0,
+   "hip_roll": [
+    -0.02,
+    0.02
+   ]
+  },
+  "mu1.5": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 8.659999999999904,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 0.98,
+   "hip_roll": [
+    -0.02,
+    0.02
+   ]
+  }
+ },
+ {
+  "log": "getup_shadow",
+  "tick": 48,
+  "rpy": [
+   0.16,
+   1.46,
+   -1.51
+  ],
+  "match": {
+   "frame": 1263,
+   "clip": "bones_04_stand_up_lying_stomach_R_002__A473_50hz",
+   "offset": 48,
+   "cost": 0.1665
+  },
+  "mu0.8": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 8.739999999999903,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 0.9,
+   "hip_roll": [
+    -0.01,
+    0.01
+   ]
+  },
+  "mu1.2": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 8.739999999999903,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 1.0,
+   "hip_roll": [
+    -0.02,
+    0.02
+   ]
+  },
+  "mu1.5": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 8.739999999999903,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 0.96,
+   "hip_roll": [
+    -0.02,
+    0.02
+   ]
+  }
+ },
+ {
+  "log": "getup_shadow_supine",
+  "tick": 48,
+  "rpy": [
+   -0.3,
+   -1.48,
+   2.48
+  ],
+  "match": {
+   "frame": 958,
+   "clip": "bones_03_stand_up_lying_R_002__A472_50hz",
+   "offset": 52,
+   "cost": 0.1215
+  },
+  "mu0.8": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 5.599999999999969,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 0.94,
+   "hip_roll": [
+    0.01,
+    -0.01
+   ]
+  },
+  "mu1.2": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 5.599999999999969,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 0.96,
+   "hip_roll": [
+    0.02,
+    -0.02
+   ]
+  },
+  "mu1.5": {
+   "ok": true,
+   "status": "stood up",
+   "attempts": 1,
+   "t_up": 5.599999999999969,
+   "results": [
+    "up"
+   ],
+   "peak_tau": 0.98,
+   "hip_roll": [
+    0.02,
+    -0.03
+   ]
+  }
+ }
+]

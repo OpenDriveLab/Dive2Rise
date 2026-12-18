@@ -1,0 +1,46 @@
+K1 Goalkeeper
+Copyright 2026 The K1 Goalkeeper authors
+
+This project's own source code is licensed under the Apache License, Version 2.0 (see LICENSE).
+It contains or builds on the third-party material listed below, which keeps its own license.
+
+Robot model
+  booster_assets/robots/K1/ (K1_22dof.xml, URDF, meshes) and the compiled scenes derived from it
+  (gk_robot/assets/k1_scene.mjb, web_demo/public/assets/k1_scene.mjb)
+  Copyright 2025 Booster Robotics Technology Co., Ltd. Apache License 2.0 (booster_assets/LICENSE).
+
+Code ported from other projects
+  k1_goalkeeper_mjlab/src/k1_goalkeeper_mjlab/getup/: port of the K1 get-up task of
+  66Leslie/booster-mjlab (Apache License 2.0).
+  supermimic_k1/: K1 task and wrappers around the official SuperMimic code
+  (HybridRobotics/supermimic and its mjlab fork mjlab_research, Apache License 2.0), which is NOT included
+  and must be installed separately.
+  web_demo/tools/jt128/perception/: LiDAR ball extractor, developed in-house on top of the
+  Booster deploy framework (Apache License 2.0).
+
+Runtime libraries fetched at install time (not included)
+  MuJoCo / MuJoCo WASM (Apache 2.0), onnxruntime / onnxruntime-web (MIT), three.js (MIT), mjlab (Apache 2.0),
+  rsl_rl (BSD-3-Clause), PyTorch (BSD-3-Clause).
+
+Motion data
+  No raw motion datasets are included. The following files are derived, joint-space references that the
+  programs need at run time; they remain subject to the terms of their source datasets:
+  - gk_robot/assets/getup_ref.npz, web_demo/public/assets/getup_db.{bin,json}:
+    six get-up clips from BONES-SEED, retargeted to the K1 (via GMR, MIT). Use under the BONES-SEED data
+    license.
+  LAFAN1-derived data (CC BY-NC-ND 4.0) is not included: the browser demo's walk database
+  (web_demo/public/assets/walk_db.*) must be built by the user from their own LAFAN1 download
+  (see web_demo/README.md).
+  The trained policies were trained on such data: the walk tracker (walk.onnx) on
+  LAFAN1; the get-up policies on BONES-SEED; the save policies' style prior (AMP) on retargeted clips from
+  FAPESP penalty-dive reconstructions, 100STYLE (CC BY 4.0), LAFAN1 and GVHMR reconstructions of goalkeeping
+  videos. See retarget_v2/README.md for how to obtain the datasets yourself.
+
+Logos
+  web_demo/public/assets/logos/: Booster Robotics and OpenDriveLab logos, shown in the browser demo. Trademarks of
+  their owners.
+
+Scene
+  web_demo/public/assets/hku_field.glb: compiled visual model of a football pitch at HKU (University of Hong
+  Kong) including the HKU wordmark. Visual only, for the browser demo; the source captures are not
+  distributed. The HKU name and logo are trademarks of The University of Hong Kong.
