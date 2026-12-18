@@ -1,4 +1,6 @@
-# K1 Goalkeeper: a humanoid that dives, gets up and is back in goal
+# From Dive to Rise: Motion-Driven Humanoid Goalkeeping with Diving Saves and Whole-Body Recovery
+
+**Dive2Rise**: a humanoid that dives, gets up and is back in goal.
 
 Code, trained policies and field setup for a **Booster K1** humanoid goalkeeper:
 
@@ -204,6 +206,18 @@ Data first: [retarget_v2/README.md](retarget_v2/README.md). Then [k1_goalkeeper_
 - The bundled LiDAR ball extractor (`web_demo/tools/jt128/perception`) is the in-house version this repo was
   developed with. The detection parameters (reflectivity ≥ 120, radius 0.115 m, cluster tolerance 0.08 m) assume a
   ball wrapped in retro-reflective material.
+
+## Citation
+
+```bibtex
+@article{dive2rise2026,
+  title   = {From Dive to Rise: Motion-Driven Humanoid Goalkeeping
+             with Diving Saves and Whole-Body Recovery},
+  author  = {Zhou, Shihe and Zhong, Yichao and Mai, Haoguang and Zhang, Zhiqiang
+             and Li, Hongyang and Yang, Zhenjie},
+  year    = {2026}
+}
+```
 
 ## License
 
