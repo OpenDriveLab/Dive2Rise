@@ -9,6 +9,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 import { GOAL } from './field.js';
+import { maybeGunzip } from './assets.js';
 
 const v3 = (p) => new THREE.Vector3(p[0], p[2], -p[1]); // MuJoCo -> three
 
@@ -107,25 +108,31 @@ export class Renderer {
     this.scene.add(ground);
     // HKU pitch, already in the field frame (z up). The textures hold baked lighting, so they are drawn unlit
     // and without tone mapping; only the turf is lit, to receive the robot's shadow.
-    new GLTFLoader().load('assets/hku_field.glb', (gltf) => {
-      gltf.scene.traverse((o) => {
-        if (!o.isMesh) return;
-        const old = o.material;
-        if (o.name.startsWith('baked_turf_field')) {
-          o.geometry.computeVertexNormals();
-          o.material = new THREE.MeshLambertMaterial({ map: old.map, color: 0xffffff, side: THREE.DoubleSide });   // the OBJ winding faces down
-          o.receiveShadow = true;
-        } else {
-          o.material = new THREE.MeshBasicMaterial({ map: old.map, color: old.map ? 0xffffff : old.color, toneMapped: false });
-        }
-        if (o.material.map) o.material.map.anisotropy = 8;
-        old.dispose();
-      });
-      this.mj.add(gltf.scene);
-    }, undefined, () => {
+    // Fetched by hand (not GLTFLoader.load) because the hosted page stores it gzip-compressed.
+    const pitchFailed = () => {
       console.info('assets/hku_field.glb not available: drawing a plain pitch instead');
       this._plainPitch();
-    });
+    };
+    fetch('assets/hku_field.glb')
+      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); })
+      .then(maybeGunzip)
+      .then((buf) => new GLTFLoader().parseAsync(buf, 'assets/'))
+      .then((gltf) => {
+        gltf.scene.traverse((o) => {
+          if (!o.isMesh) return;
+          const old = o.material;
+          if (o.name.startsWith('baked_turf_field')) {
+            o.geometry.computeVertexNormals();
+            o.material = new THREE.MeshLambertMaterial({ map: old.map, color: 0xffffff, side: THREE.DoubleSide });   // the OBJ winding faces down
+            o.receiveShadow = true;
+          } else {
+            o.material = new THREE.MeshBasicMaterial({ map: old.map, color: old.map ? 0xffffff : old.color, toneMapped: false });
+          }
+          if (o.material.map) o.material.map.anisotropy = 8;
+          old.dispose();
+        });
+        this.mj.add(gltf.scene);
+      }).catch(pitchFailed);
     // home marker
     const home = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.2, 40), new THREE.MeshBasicMaterial({ color: 0xc8ff00, transparent: true, opacity: 0.85 }));
     home.rotation.x = -Math.PI / 2;

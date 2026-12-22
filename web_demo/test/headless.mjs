@@ -25,8 +25,9 @@ const QUIET = args.quiet === 'true';
 
 ort.env.wasm.numThreads = 1;
 const mj = await loadMujoco();
-// --walk <file>: use another walk.onnx (e.g. one packed with tools/pack_walk_db.py)
-const loadBytes = async (p) => { const b = fs.readFileSync(p === 'assets/walk.onnx' && args.walk ? args.walk : path.join(PUB, p)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+// --walk <file> / --getup <file>: use another walk.onnx (e.g. one packed with tools/pack_walk_db.py) / getup.onnx
+const OVERRIDE = { 'assets/walk.onnx': args.walk, 'assets/getup.onnx': args.getup };
+const loadBytes = async (p) => { const b = fs.readFileSync(OVERRIDE[p] || path.join(PUB, p)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
 const app = await buildApp({ mj, ort, loadBytes, log: QUIET ? () => {} : (m) => console.log(m), seed: SEED, est: args.est ?? null,
   estCfg: args.gain ? { ...EST_CFG, gain: Number(args.gain) } : null });
 const { director: d, sim } = app;

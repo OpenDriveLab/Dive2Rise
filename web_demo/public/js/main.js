@@ -4,6 +4,7 @@
 import * as ort from 'onnxruntime-web';
 import loadMujoco from '@mujoco/mujoco';
 import { buildApp } from './app.js';
+import { maybeGunzip } from './assets.js';
 import { Renderer } from './render.js';
 import { randomShot, solveShot, SHOT_CFG } from './goalkeeper.js';
 import { GOAL, TRAINED, EFFECTIVE, clampEffective, sampleEffective, inEffective } from './field.js';
@@ -23,7 +24,7 @@ async function loadBytes(p) {
   const res = await fetch(p);
   if (!res.ok) throw new Error(`${p}: HTTP ${res.status}`);
   const raw = Number(res.headers.get('X-Raw-Length') || res.headers.get('Content-Length') || 0);
-  if (!res.body || !raw) { const b = await res.arrayBuffer(); loaded += b.byteLength; setLoad(); return b; }
+  if (!res.body || !raw) { const b = await res.arrayBuffer(); loaded += b.byteLength; setLoad(); return maybeGunzip(b); }
   const reader = res.body.getReader();
   const chunks = [];
   let n = 0;
@@ -38,7 +39,7 @@ async function loadBytes(p) {
   const out = new Uint8Array(n);
   let o = 0;
   for (const c of chunks) { out.set(c, o); o += c.length; }
-  return out.buffer;
+  return maybeGunzip(out.buffer);
 }
 function setLoad(p) {
   const tot = Math.max(TOTAL, loaded);   // a packed walk.onnx is larger than SIZES says
@@ -79,6 +80,12 @@ log(`Ready: MuJoCo ${sim.model.nq} qpos · ORT wasm threads ${ort.env.wasm.numTh
 // ?simple=1: reduced panel (project page embed): click the goal = shoot, fewer stats
 const SIMPLE = new URLSearchParams(location.search).get('simple') === '1';
 if (SIMPLE) { document.body.classList.add('simple'); renderer.resize(); }
+// Where random shots (Random shot, Auto-fire, Random target) and clicks on the goal land:
+//   'train'     the whole training distribution, incl. the high, fast balls it misses (headless --full: ~6 % goals);
+//   'effective' the effective save region, Shift-click for the training range (it saves nearly everything there).
+// The project-page embed (?simple=1) uses 'train' so that some shots go in; ?range= overrides.
+const RANGE = new URLSearchParams(location.search).get('range') || (SIMPLE ? 'train' : 'effective');
+if (SIMPLE && RANGE === 'train') $('rangeHint').textContent = 'yellow: where it saves best';
 
 // ------------------------------------------------------------------ shot pad (shooter's view: +y to the right)
 const pad = $('pad');
@@ -126,8 +133,8 @@ pad.addEventListener('click', (ev) => {
   const r = pad.getBoundingClientRect();
   const px = ((ev.clientX - r.left) / r.width) * 320;
   const py = ((ev.clientY - r.top) / r.height) * 190;
-  // Shift-click: anywhere in the training distribution (incl. high balls it rarely saves).
-  target = ev.shiftKey
+  // Shift-click (or RANGE 'train'): anywhere in the training distribution (incl. high balls it rarely saves).
+  target = ev.shiftKey || RANGE === 'train'
     ? { y: Math.min(Math.max(YP(px), TRAINED.y[0]), TRAINED.y[1]), z: Math.min(Math.max(ZP(py), TRAINED.z[0]), TRAINED.z[1]) }
     : clampEffective(YP(px), ZP(py));
   drawPad();
@@ -145,8 +152,12 @@ let speed = 1;
 let paused = false;
 $('flight').addEventListener('input', () => { $('flightv').textContent = `${Number($('flight').value).toFixed(2)} s`; });
 function makeShot(randomTarget) {
-  const tgt = randomTarget ? sampleEffective(rng) : target;
-  const s = randomShot(rng, { target_y: tgt.y, target_z: tgt.z, flight: randomTarget ? undefined : Number($('flight').value) });
+  let s;
+  if (randomTarget && RANGE === 'train') s = randomShot(rng);   // target and flight time from the training distribution
+  else {
+    const tgt = randomTarget ? sampleEffective(rng) : target;
+    s = randomShot(rng, { target_y: tgt.y, target_z: tgt.z, flight: randomTarget ? undefined : Number($('flight').value) });
+  }
   if (!$('randStart').checked) { s.start = [4.0, 0.0, 0.3]; s.end_x = -0.4; }
   if (randomTarget) { target = { y: s.target_y, z: s.target_z }; drawPad(); }
   return s;
@@ -160,6 +171,7 @@ $('random').onclick = () => queueShot(true);
 $('auto').onclick = () => { auto = !auto; $('auto').classList.toggle('on', auto); };
 $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? '▶ Resume' : '⏸ Pause'; };
 $('reset').onclick = () => { queued = null; director.resetRobot(); renderer.trail.length = 0; log('— reset —'); };
+$('viewReset').onclick = () => $('reset').click();
 $('push').onclick = () => {
   if (director.state === 'armed' || director.state === 'arming') { log('While armed the robot is pinned in the ready pose (as in training) and cannot be pushed'); return; }
   const a = rng.range(-Math.PI, Math.PI);
