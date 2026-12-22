@@ -9,12 +9,10 @@ Shihe Zhou<sup>1*</sup> · Yichao Zhong<sup>2*</sup> · Haoguang Mai<sup>2</sup>
 <sup>1</sup> Tsinghua University &nbsp;·&nbsp; <sup>2</sup> The University of Hong Kong &nbsp;·&nbsp; <sup>3</sup> Booster Robotics<br>
 <sup>*</sup> Equal contribution &nbsp;·&nbsp; <sup>†</sup> Corresponding author
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.35238-b31b1b?style=flat-square)](https://arxiv.org/abs/2612.35238)
 [![Project Page](https://img.shields.io/badge/Project-Page-1a1a19?style=flat-square)](https://opendrivelab.com/Dive2Rise)
 [![Interactive Demo](https://img.shields.io/badge/Interactive-Demo-2a78d6?style=flat-square)](https://opendrivelab.github.io/Dive2Rise/demo/index.html)
 [![License](https://img.shields.io/badge/License-Apache--2.0-3d8a3d?style=flat-square)](LICENSE)
-
-<!-- arXiv badge, add to the row above once the paper is out:
-[![arXiv](https://img.shields.io/badge/arXiv-XXXX.XXXXX-b31b1b?style=flat-square)](https://arxiv.org/abs/XXXX.XXXXX) -->
 
 <img src="docs/media/teaser.gif" width="100%" alt="The real Booster K1 saving shots to both sides, high and low, in real time">
 
@@ -177,6 +175,7 @@ and [supermimic_k1/README.md](supermimic_k1/README.md). ONNX export: `web_demo/t
              with Diving Saves and Whole-Body Recovery},
   author  = {Zhou, Shihe and Zhong, Yichao and Mai, Haoguang and Zhang, Zhiqiang
              and Li, Hongyang and Yang, Zhenjie},
+  journal = {arXiv preprint arXiv:2612.35238},
   year    = {2026}
 }
 ```
