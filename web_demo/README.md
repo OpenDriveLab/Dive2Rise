@@ -130,11 +130,15 @@ armed ──shot──▶ save ──landed, at rest──▶ getup ──standi
   crouch over 1.2 s, then the state becomes armed. Position and heading stay where walking stopped (no sliding
   to the origin).
 
-**What is not pure physics**: only the pinning while armed (as in training) and the arming pose blend. The
-goal and net are visual only; past x < −0.75 m the ball is damped artificially to imitate the net.
+**What is not pure physics**: only the pinning while armed (as in training), the arming pose blend, and
+the net. The goal frame is real collision geometry in both `.mjb` files (ball and robots hit it). The net is three
+flat panels that stop the ball in every physics step (`public/js/net.js`); it does not act on the robots. Frame and net
+come from `GOAL` in `public/js/field.js`: rebuild both scenes after changing it.
 
 ## Verification
 
+- `node test/net.mjs [--scene duel_scene]`: 400 balls at 4–16 m/s at the frame and net from the front, the sides, behind and
+  above; fails if one gets through the net.
 - `node test/gk_replay.mjs`: feeds states recorded in the Python training env (CPU, noise off; fixture
   `test/gk_reference.json` from `tools/gk_reference.py`) step by step into the JS save controller and compares
   every observation term: max error ≤ 1e-5 (8e-6), including the KF-predicted intercept and σ and the IMU anchor;

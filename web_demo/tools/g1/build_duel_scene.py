@@ -38,6 +38,7 @@ for g in range(o.ngeom):
     mu = np.maximum(o.geom_friction[g], o.geom_friction[ob])
     sp.add_pair(name=f"g1/{n}_ball", geomname1=f"g1/{n}", geomname2="ball/ball_geom", condim=3, friction=[mu[0], mu[0], mu[1], mu[2], mu[2]],
                 solref=(o.geom_solref[g] + o.geom_solref[ob]) / 2, solimp=(o.geom_solimp[g] + o.geom_solimp[ob]) / 2)
+B.add_goal(sp)
 m = sp.compile()
 for k in ("integrator", "impratio", "cone", "solver", "tolerance", "ls_tolerance"): setattr(m.opt, k, getattr(ref.opt, k))
 m.opt.timestep, m.opt.iterations, m.opt.ls_iterations = 0.002, 100, 50

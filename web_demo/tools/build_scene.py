@@ -14,6 +14,7 @@ three policies then drive one physics model).
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -53,6 +54,39 @@ def actuator_table(env) -> dict:
     "saturation": sat.tolist(), "vel_limit": vlim.tolist(), "action_scale": scale.tolist(),
     "default_joint_pos": offset.tolist(),
   }
+
+
+def add_goal(spec) -> None:
+  """The goal frame as static capsules, last body of the world (all other ids stay). Same pipes as FRAME in
+  public/js/net.js, from GOAL in public/js/field.js. The net is not a geom: net.js handles it."""
+  src = re.search(r"GOAL = \{(.*?)\}", (REPO / "web_demo/public/js/field.js").read_text(encoding="utf8")).group(1)
+  g = {k: float(v) for k, v in re.findall(r"(\w+): (-?[\d.]+)", src)}
+  x, hw, h, r = g["x"], g["halfWidth"], g["height"], g["tube"]
+  back = x - g["depth"]
+  pipes = {"bar": ([x, -hw, h], [x, hw, h], r), "back": ([back, -hw, r], [back, hw, r], r)}
+  for n, s in (("right", -hw), ("left", hw)):
+    pipes[f"post_{n}"] = ([x, s, 0], [x, s, h], r)
+    pipes[f"ground_{n}"] = ([x, s, r], [back, s, r], r)
+    pipes[f"stay_{n}"] = ([x, s, h], [back, s, r], 0.8 * r)
+  body = spec.worldbody.add_body(name="goal")
+  for n, (a, b, rad) in pipes.items():
+    body.add_geom(name=f"goal/{n}", type=mujoco.mjtGeom.mjGEOM_CAPSULE, fromto=[*a, *b], size=[rad, 0, 0],
+                  contype=1, conaffinity=1, group=3)
+
+
+def with_goal(gk) -> mujoco.MjModel:
+  """The goalkeeper env's model plus the goal frame; everything else must come out unchanged."""
+  ref, spec = gk.sim.mj_model, gk.scene.spec
+  add_goal(spec)
+  m = spec.compile()
+  for k in opt_dict(ref):
+    setattr(m.opt, k, getattr(ref.opt, k))
+  for f in ("body_mass", "body_inertia", "body_pos", "dof_armature", "dof_damping", "dof_frictionloss", "jnt_range", "geom_type",
+            "geom_size", "geom_pos", "geom_friction", "geom_solref", "geom_solimp", "geom_priority", "geom_contype",
+            "geom_conaffinity", "geom_condim", "geom_group", "geom_rgba", "actuator_gear", "qpos0"):
+    a = getattr(ref, f)
+    assert np.allclose(getattr(m, f)[:len(a)], a), f
+  return m
 
 
 def build_goalkeeper():
@@ -149,7 +183,7 @@ def main() -> None:
   ready = np.array([READY_JOINT_POS[j] for j in tab["joint_names"]])
   assert np.allclose(ready, tab["default_joint_pos"]), (ready, tab["default_joint_pos"])
 
-  mujoco.mj_saveModel(m, str(OUT / "k1_scene.mjb"))
+  mujoco.mj_saveModel(with_goal(gk), str(OUT / "k1_scene.mjb"))
   (OUT / "meta.json").write_text(json.dumps(meta, indent=1))
   print("model opt:", opt_dict(m))
   print("wrote", OUT / "k1_scene.mjb", (OUT / "k1_scene.mjb").stat().st_size, "bytes")
