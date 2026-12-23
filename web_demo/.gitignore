@@ -9,3 +9,6 @@ test/est/
 test/pvt/
 __pycache__/
 # public/assets/* (scene .mjb, policies .onnx, motion DBs .bin, hku_field.glb) ARE shipped
+# G1 parity check only (tools/g1/build_g1.py writes them); the page uses duel_*
+public/assets/g1.json
+public/assets/g1_scene.mjb

@@ -18,6 +18,12 @@ Code ported from other projects
   web_demo/tools/jt128/perception/: LiDAR ball extractor, developed in-house on top of the
   Booster deploy framework (Apache License 2.0).
 
+Unitree G1 free-kick opponent (browser demo)
+  web_demo/public/assets/{g1_kick.onnx,g1_bank.json,duel_g1.json,duel_meta.json,duel_scene.mjb,g1_visual.bin} and
+  web_demo/public/js/g1.js: policy, controller logic and G1 model from RoboNaldo
+  (https://opendrivelab.com/RoboNaldo/, https://github.com/OpenDriveLab/RoboNaldo_Deploy), included with the
+  authors' permission. The G1 robot model is by Unitree Robotics.
+
 Runtime libraries fetched at install time (not included)
   MuJoCo / MuJoCo WASM (Apache 2.0), onnxruntime / onnxruntime-web (MIT), three.js (MIT), mjlab (Apache 2.0),
   rsl_rl (BSD-3-Clause), PyTorch (BSD-3-Clause).

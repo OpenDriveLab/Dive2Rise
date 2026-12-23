@@ -203,5 +203,5 @@ http.createServer((req, res) => {
   }
   res.writeHead(200, { ...headers, 'Content-Length': size });
   fs.createReadStream(file).pipe(res);
-}).listen(PORT, () => console.log(`K1 goalkeeper web demo: http://localhost:${PORT}/`));
+}).listen(PORT, () => console.log(`G1 vs K1 web demo: http://localhost:${PORT}/   |  K1 goalkeeper only: http://localhost:${PORT}/k1.html`));
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { recStop(); setTimeout(() => process.exit(0), 100); });

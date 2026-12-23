@@ -115,12 +115,13 @@ JT128 LiDAR ─▶ LiDAR PC: ball node (raw ball centre, field frame) ─UDP─�
 
 ## Quick start
 
-**Browser demo** (Node ≥ 18). The hosted version is on the [project page](https://opendrivelab.com/Dive2Rise).
+**Browser demo** (Node ≥ 18): a Unitree G1 running [RoboNaldo](https://opendrivelab.com/RoboNaldo/) kicks, our K1 saves; choose the target
+and the distance. `k1.html` is the goalkeeper alone. The hosted version is on the [project page](https://opendrivelab.com/Dive2Rise).
 
 ```bash
 cd web_demo
 npm install && npm run vendor
-npm run serve            # http://localhost:8000/   (?auto=1 continuous shots, ?live=1 live ball input)
+npm run serve            # http://localhost:8000/   (?auto=1 continuous kicks, ?live=1 live ball input)
 ```
 
 The walk-back needs `walk_db`, built from LAFAN1 (non-commercial licence) and therefore not included; without it

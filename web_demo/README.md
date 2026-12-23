@@ -1,4 +1,11 @@
-# K1 goalkeeper web demo: save → get up → walk back (MuJoCo WASM)
+# Web demo: G1 kicks, K1 saves (MuJoCo WASM)
+
+| page | what |
+|---|---|
+| `/` (`index.html`) | a Unitree G1 running the [RoboNaldo](https://opendrivelab.com/RoboNaldo/) free-kick policy shoots at our K1, which saves, gets up and walks back |
+| `/k1.html` | K1 only: balls are launched at it directly; also live LiDAR input (`?live=1`) and the estimator experiment (`?est=`) |
+
+The big button at the top of the panel switches between them. `/?live=1` and `/?est=…` redirect to `k1.html`.
 
 The whole loop runs in the browser: physics is the official MuJoCo 4.0.1 WASM build, the policies run in
 onnxruntime-web. No GPU and no Python backend are needed.
@@ -7,7 +14,7 @@ onnxruntime-web. No GPU and no Python backend are needed.
 cd web_demo
 npm install          # @mujoco/mujoco 4.0.1, onnxruntime-web, three
 npm run vendor       # copy the runtime files into public/vendor (the page is fully static)
-npm run serve        # http://localhost:8000/
+npm run serve        # http://localhost:8000/  (K1 only: /k1.html)
 npm test             # the full loop headless in Node (same JS as the page), prints statistics
 ```
 
@@ -35,6 +42,33 @@ We checked that this reproduces our `walk_db.bin` and `getup_db.bin` byte for by
 `retarget_v2` steps produce, and that the headless loop then walks back (3/3, stopping 4–7 cm from the spot).
 The walk policy itself is shipped as `walk.onnx`; its training checkpoint is not (retrain with
 `supermimic_k1/run_lafan_walk_official.sh` if you need it).
+
+### G1 vs K1
+
+- Click anywhere in the goal picture to choose where G1 shoots; the slider sets the distance from the ball to K1
+  (5.4 m = penalty spot, up to 12 m). G1's policy decides the kick itself, so the page picks, from 1000 simulated kicks
+  (`assets/g1_bank.json`), the start state whose ball goes closest to the click, moving the ball spot up to 1 m
+  sideways. The kick is then simulated live by the policy, not replayed.
+- Both robots share one MuJoCo world; friction and ball contact are set per contact pair, so each robot keeps the
+  parameters it was trained with. The goalkeeper is the same as on `k1.html`.
+- 100 random shots inside K1's best region per row, no get-up or walk-back:
+
+  | ball | distance | saved | kept out by the body | goals | wide |
+  |---|---|---|---|---|---|
+  | air | 5.4 m | 79 | 0 | 13 | 8 |
+  | air | 6 m | 89 | 0 | 2 | 9 |
+  | air | 8 m | 100 | 0 | 0 | 0 |
+  | air | 10 m | 98 | 0 | 1 | 1 |
+  | low | 5.4 m | 58 | 8 | 29 | 5 |
+  | low | 8 m | 21 | 29 | 41 | 9 |
+
+  Low balls bounce, and the goalkeeper's Kalman filter has no bounce model.
+- URL: `?auto=1`, `?dist=8`, `?kind=air|ground|any`, `?speed=`, `?cam=duel|kicker|keeper|save`, `?simple=1` (reduced panel).
+- Check: `node test/duel.mjs --dist 8 --shots 20`. Rebuild the assets with a RoboNaldo_Deploy checkout:
+  `ROBONALDO_DIR=<checkout> python tools/g1/build_g1.py`, then `tools/g1/build_duel_scene.py`, then
+  `node tools/g1/build_bank.mjs`; `node test/g1_parity.mjs` compares the port with the official class.
+
+### K1 only (`k1.html`)
 
 | URL parameter | effect |
 |---|---|
@@ -125,8 +159,9 @@ The full training distribution has targets up to z = 1.30 m. The **effective sav
 evaluation is z 0.25–0.9 m at |y| ≤ 1.3 m, plus z 0.9–1.1 m at |y| ≤ 0.7 m. 40 random shots inside it (seed 21):
 39/40 saves, 0 goals, 1 wide; all 40 get-ups succeeded (43 attempts).
 
-The page and `npm test` shoot into the effective region by default (`EFFECTIVE` in `public/js/field.js`).
-Shift+click on the goal map, or `npm test -- --full`, uses the full training distribution.
+On both pages the whole goal can be aimed at; random shots cover the full training distribution (`k1.html?range=effective`
+limits them to the effective region, `EFFECTIVE` in `public/js/field.js`). `npm test` shoots into the effective region
+unless given `-- --full`.
 
 Node runs at roughly 7–12× real time on one CPU thread; in the browser a control step (policy + physics) takes
 about 2–5 ms.
