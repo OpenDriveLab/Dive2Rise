@@ -20,6 +20,7 @@ const mj = await loadMujoco();
 const app = await buildApp({ mj, ort, loadBytes: duelAssets(loadBytes), seed, log: verbose ? console.log : () => {} });
 const g1 = await attachG1(app.sim, ort, loadBytes);
 const duel = new Duel({ g1, director: app.director, bank: JSON.parse(fs.readFileSync(pub + 'assets/g1_bank.json')), cfg: { dist, kind: arg('kind', 'air') } });
+app.gk.cfg = { ...app.gk.cfg, ...JSON.parse(arg('gk', '{}')) }; // e.g. --gk '{"bounce":null}' = the training KF
 const d = app.director, rng = new Rng(seed * 7919 + 13), rows = [];
 const t0 = performance.now(), simT = () => app.sim.time;
 let sim = 0;

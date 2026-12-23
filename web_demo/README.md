@@ -51,19 +51,25 @@ The walk policy itself is shipped as `walk.onnx`; its training checkpoint is not
   sideways. The kick is then simulated live by the policy, not replayed.
 - Both robots share one MuJoCo world; friction and ball contact are set per contact pair, so each robot keeps the
   parameters it was trained with. The goalkeeper is the same as on `k1.html`.
-- 100 random shots inside K1's best region per row, no get-up or walk-back:
+- 100 random shots inside K1's best region per row (seeds 11-14, 25 each), no get-up or walk-back:
 
   | ball | distance | saved | kept out by the body | goals | wide |
   |---|---|---|---|---|---|
-  | air | 5.4 m | 79 | 0 | 13 | 8 |
-  | air | 6 m | 89 | 0 | 2 | 9 |
-  | air | 8 m | 100 | 0 | 0 | 0 |
-  | air | 10 m | 98 | 0 | 1 | 1 |
-  | low | 5.4 m | 58 | 8 | 29 | 5 |
-  | low | 8 m | 21 | 29 | 41 | 9 |
+  | air | 5.4 m | 85 | 4 | 3 | 8 |
+  | air | 6 m | 90 | 1 | 5 | 4 |
+  | air | 8 m | 97 | 2 | 1 | 0 |
+  | air | 10 m | 91 | 2 | 6 | 1 |
+  | low | 5.4 m | 71 | 14 | 15 | 0 |
+  | low | 8 m | 45 | 28 | 12 | 15 |
+  | low | 10 m | 17 | 47 | 22 | 14 |
 
-  Low balls bounce, and the goalkeeper's Kalman filter has no bounce model.
-- URL: `?auto=1`, `?dist=8`, `?kind=air|ground|any`, `?speed=`, `?cam=duel|kicker|keeper|save`, `?simple=1` (reduced panel).
+- Low balls touch the ground before the goal. On this page the goalkeeper's Kalman filter has a ground-bounce model
+  (`BOUNCE` in `goalkeeper.js`, fitted on the kick library) in its prediction step and in the predicted crossing.
+  The policy itself only trained on airborne balls and dives over low ones, so for a ball that bounces first it gets
+  the crossing 0.2 m lower than predicted (`ground_dz`). With the free-flight filter of training
+  (`node test/duel.mjs --kind ground --gk '{"bounce":null}'`), the same low kicks give 24 / 50 / 50 goals at
+  5.4 / 8 / 10 m; airborne kicks do not change. `k1.html` keeps the training filter.
+- URL: `?auto=1`, `?dist=8`, `?kind=air|ground|any` (default any: random kicks are half airborne, half low), `?speed=`, `?cam=duel|kicker|keeper|save`, `?simple=1` (reduced panel).
 - Check: `node test/duel.mjs --dist 8 --shots 20`. Rebuild the assets with a RoboNaldo_Deploy checkout:
   `ROBONALDO_DIR=<checkout> python tools/g1/build_g1.py`, then `tools/g1/build_duel_scene.py`, then
   `node tools/g1/build_bank.mjs`; `node test/g1_parity.mjs` compares the port with the official class.
